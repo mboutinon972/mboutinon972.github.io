@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rhéanova — Tableau de bord</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js"></script>
+  <script src="api.js"></script>
+  <style>
+    .toast { position:fixed; bottom:72px; left:50%; transform:translateX(-50%) translateY(16px); background:var(--text-primary); color:white; padding:8px 20px; border-radius:var(--radius); font-family:var(--font-title); font-size:12px; font-weight:500; letter-spacing:.04em; opacity:0; transition:opacity .2s,transform .2s; pointer-events:none; z-index:300; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .alert-tile { cursor:pointer; transition:opacity .2s; }
+    .alert-tile.read { opacity:.45; }
+    .alert-tile .dismiss-btn { margin-left:auto; background:none; border:none; cursor:pointer; color:var(--text-muted); font-size:14px; padding:0 0 0 8px; line-height:1; }
+    .alert-tile .dismiss-btn:hover { color:var(--red); }
+    .task-tile { cursor:pointer; }
+    .auto-tile .toggle { cursor:pointer; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Aquarium Récifal
+  </div>
+  <div><div class="topbar-sub">Volume : 200L</div></div>
+  <span class="topbar-badge" id="mode-badge" style="cursor:pointer;" onclick="cycleMode()">Mode Auto</span>
+  <div class="topbar-right">
+    <span class="topbar-time" id="clock">--:--</span>
+    <div class="batt-widget"><div class="batt-bar" style="position:relative;"><div class="batt-tip" style="position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:3px;height:6px;background:var(--green);border-radius:0 1px 1px 0;"></div></div>68%</div>
+    <div class="icon-btn" title="Paramètres" onclick="openSettings()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <a href="index.html"           class="tab active">Tableau de bord</a>
+  <a href="energie-modules.html" class="tab">Énergie &amp; Modules</a>
+  <a href="historique.html"      class="tab">Historique</a>
+  <a href="automations.html"     class="tab">Automations</a>
+  <a href="taches.html"          class="tab">Tâches</a>
+</nav>
+
+<main class="page">
+
+  <!-- ROW 1 : PARAMÈTRES + ÉNERGIE -->
+  <div class="row row-2">
+    <div class="card">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h6m8 0h6M12 2v6m0 8v6"/><circle cx="12" cy="12" r="3"/></svg><span class="accent">Paramètres</span></div>
+      <div class="gauges-row">
+        <div class="gauge-wrap"><div class="gauge"><svg viewBox="0 0 80 80"><circle class="gauge-track" cx="40" cy="40" r="30"/><circle class="gauge-fill" cx="40" cy="40" r="30" stroke-dasharray="125.7 62.8"/></svg><div class="gauge-center"><span class="gauge-val">24</span><span class="gauge-unit">°C</span></div></div><span class="gauge-name">Temp</span></div>
+        <div class="gauge-wrap"><div class="gauge"><svg viewBox="0 0 80 80"><circle class="gauge-track" cx="40" cy="40" r="30"/><circle class="gauge-fill" cx="40" cy="40" r="30" stroke-dasharray="136 52.5"/></svg><div class="gauge-center"><span class="gauge-val">7.2</span><span class="gauge-unit">pH</span></div></div><span class="gauge-name">pH</span></div>
+        <div class="gauge-wrap"><div class="gauge"><svg viewBox="0 0 80 80"><circle class="gauge-track" cx="40" cy="40" r="30"/><circle class="gauge-fill cyan" cx="40" cy="40" r="30" stroke-dasharray="113 75.5"/></svg><div class="gauge-center"><span class="gauge-val">28</span><span class="gauge-unit">mg/L</span></div></div><span class="gauge-name">CO₂</span></div>
+        <div class="gauge-wrap"><div class="gauge"><svg viewBox="0 0 80 80"><circle class="gauge-track" cx="40" cy="40" r="30"/><circle class="gauge-fill" cx="40" cy="40" r="30" stroke-dasharray="141 47.5"/></svg><div class="gauge-center"><span class="gauge-val">7.5</span><span class="gauge-unit">mg/L</span></div></div><span class="gauge-name">O₂</span></div>
+        <div class="gauge-wrap"><div class="gauge"><svg viewBox="0 0 80 80"><circle class="gauge-track" cx="40" cy="40" r="30"/><circle class="gauge-fill warn" cx="40" cy="40" r="30" stroke-dasharray="37.7 150.8"/></svg><div class="gauge-center"><span class="gauge-val" style="font-size:15px">0.2</span><span class="gauge-unit">mg/L</span></div></div><span class="gauge-name">NO₂</span></div>
+      </div>
+      <div class="prog-row"><div class="prog-header"><span class="prog-label">Conductivité</span><span class="prog-val">420 µS/cm</span></div><div class="prog-track"><div class="prog-fill" style="width:60%"></div></div></div>
+      <div class="prog-row"><div class="prog-header"><span class="prog-label">Niveau eau</span><span class="prog-val">85%</span></div><div class="prog-track"><div class="prog-fill" style="width:85%"></div></div></div>
+      <div class="prog-row"><div class="prog-header"><span class="prog-label">Éclairage</span><span class="prog-val">75%</span></div><div class="prog-track"><div class="prog-fill cyan" style="width:75%"></div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="accent-cyan">Énergie</span></div>
+      <div style="margin-bottom:16px;"><div class="section-label">Consommation journalière</div><div class="energy-big">3.2 <span class="energy-unit">kWh</span></div><div class="energy-sub">Moyenne mensuelle : 3.5 kWh</div></div>
+      <div class="section-label">Niveau batterie</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:11px;color:var(--text-muted);">Autonomie estimée : 14h</span><span style="font-family:var(--font-title);font-size:12px;font-weight:700;color:var(--green);">68%</span></div>
+      <div class="prog-track" style="margin-bottom:14px;"><div class="prog-fill" style="width:68%;"></div></div>
+      <div class="section-label">État des sources</div>
+      <div class="source-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="source-name">Secteur</span><span class="badge badge-green">Actif</span></div>
+      <div class="source-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span class="source-name">Solaire</span><span class="badge badge-cyan">Charge</span></div>
+      <div style="margin-top:14px;"><div class="section-label">Mode</div>
+        <div class="mode-group" id="mode-group-card">
+          <button class="mode-btn active" onclick="setModeBtn(this,'Auto')">Auto</button>
+          <button class="mode-btn" onclick="setModeBtn(this,'Économie')">Économie</button>
+          <button class="mode-btn" onclick="setModeBtn(this,'Manuel')">Manuel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2 : MODULES + ALERTES + AUTOMATIONS -->
+  <div class="row row-3">
+
+    <!-- MODULES -->
+    <div class="card">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg><span class="accent">Modules</span></div>
+      <div id="dashboard-modules"></div>
+    </div>
+
+    <!-- ALERTES -->
+    <div class="card">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="accent-orange">Alertes</span></div>
+      <div id="alerts-list"></div>
+    </div>
+
+    <!-- AUTOMATIONS -->
+    <div class="card">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="accent-cyan">Automations</span></div>
+      <div id="automations-list"></div>
+    </div>
+  </div>
+
+  <!-- ROW 3 : TÂCHES + JOURNAL (2 colonnes, sans plan du bac) -->
+  <div class="row row-2" style="grid-template-columns:1fr 1fr;">
+
+    <!-- TÂCHES -->
+    <div class="card">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span class="accent">Tâches</span></div>
+      <div id="tasks-list"></div>
+    </div>
+
+    <!-- JOURNAL -->
+    <div class="card">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="accent-orange">Journal</span></div>
+      <div class="journal-item info"><span class="journal-time">14:32</span><span class="journal-text">Température stabilisée à 24°C</span></div>
+      <div class="journal-item info"><span class="journal-time">12:15</span><span class="journal-text">Éclairage activé automatiquement</span></div>
+      <div class="journal-item crit"><span class="journal-time">10:05</span><span class="journal-text">Alerte niveau d'eau déclenchée</span></div>
+      <div class="journal-item ok"><span class="journal-time">08:00</span><span class="journal-text">Cycle d'éclairage démarré</span></div>
+      <div class="journal-item ok"><span class="journal-time">07:45</span><span class="journal-text">Calibration capteur O₂ effectuée</span></div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="action-bar">
+  <button class="btn-action" onclick="startMaintenance()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>Démarrer maintenance</button>
+  <button class="btn-action" onclick="openRoutineModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Programmer routine</button>
+  <button class="btn-action" onclick="startCalibration()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Calibrer capteurs</button>
+  <button class="btn-action danger" onclick="confirmEmergency()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>Coupure d'urgence</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+<div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(26,46,28,.45);z-index:500;align-items:center;justify-content:center;">
+  <div style="background:var(--bg-card);border:1.5px solid var(--border);border-radius:var(--radius);padding:28px 32px;min-width:360px;max-width:480px;width:90%;position:relative;"><div id="modal-content"></div></div>
+</div>
+
+<script>
+// ── UTILITAIRES ───────────────────────────────────────────
+function nowHHMM() { const n=new Date(); return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0'); }
+function showToast(msg, duration=2400) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),duration);
+}
+const overlay=document.getElementById('modal-overlay'), modalContent=document.getElementById('modal-content');
+function showModal(html){modalContent.innerHTML=html;overlay.style.display='flex';}
+function closeModal(){overlay.style.display='none';}
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal();});
+
+// ── HORLOGE ───────────────────────────────────────────────
+function updateClock(){const n=new Date();document.getElementById('clock').textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');}
+updateClock();setInterval(updateClock,10000);
+
+// ── MODE ──────────────────────────────────────────────────
+const modes=['Auto','Économie','Manuel']; let modeIdx=0;
+function cycleMode(){
+  modeIdx=(modeIdx+1)%modes.length;
+  const label=modes[modeIdx];
+  document.getElementById('mode-badge').textContent='Mode '+label;
+  document.querySelectorAll('#mode-group-card .mode-btn').forEach((b,i)=>b.classList.toggle('active',i===modeIdx));
+  showToast('Mode '+label+' activé');
+}
+function setModeBtn(btn,label){
+  modeIdx=modes.indexOf(label);
+  document.querySelectorAll('#mode-group-card .mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('mode-badge').textContent='Mode '+label;
+  showToast('Mode '+label+' activé');
+}
+
+// ── MODULES (mini) ────────────────────────────────────────
+async function getModules(){ return RhéanovaAPI.getModules(); }
+async function toggleModule(id){ return RhéanovaAPI.setModule(id, !(await RhéanovaAPI.getModules()).find(m=>m.id===id)?.on); }
+
+async function renderDashboardModules(){
+  const mods=await getModules();
+  document.getElementById('dashboard-modules').innerHTML=mods.map(m=>`
+    <div class="module-tile" data-mod-id="${m.id}">
+      <div class="module-icon ${m.on?'':'inactive'}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="5"/></svg>
+      </div>
+      <div class="module-info"><div class="module-name">${m.name}</div><div class="module-status">${m.on?'Actif':'Inactif'}</div></div>
+      <span class="badge ${m.on?'badge-green':''}" style="${m.on?'':'background:var(--bg);color:var(--text-muted);border:1px solid var(--border);'}margin-right:8px;">${m.on?'Actif':'Inactif'}</span>
+      <div class="toggle ${m.on?'on':''}" data-action="dash-toggle" data-id="${m.id}"></div>
+    </div>`).join('');
+}
+
+document.getElementById('dashboard-modules').addEventListener('click',async e=>{
+  const el=e.target.closest('[data-action="dash-toggle"]'); if(!el)return;
+  const m=await toggleModule(el.dataset.id);
+  if(m){showToast(`${m.name} : ${m.on?'activé ✓':'éteint ✓'}`);}
+  renderDashboardModules();
+});
+
+// ── ALERTES ───────────────────────────────────────────────
+let alerts=[
+  {id:1,cls:'crit',icon:'circle',msg:'Niveau d\'eau bas détecté',time:'Il y a 5 min',badge:'badge-red',label:'critique'},
+  {id:2,cls:'warn',icon:'tri',msg:'pH légèrement élevé (7.8)',time:'Il y a 23 min',badge:'badge-orange',label:'attention'},
+  {id:3,cls:'info',icon:'info',msg:'Calibration capteur O₂ recommandée',time:'Il y a 2h',badge:'badge-cyan',label:'info'},
+  {id:4,cls:'warn',icon:'tri',msg:'Maintenance filtre dans 3 jours',time:'Il y a 4h',badge:'badge-orange',label:'attention'},
+];
+
+const ALERT_ICONS={
+  circle:`<svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  tri:`<svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  info:`<svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="8"/><line x1="12" y1="12" x2="12" y2="16"/></svg>`,
+};
+
+function renderAlerts(){
+  const list=document.getElementById('alerts-list');
+  if(!alerts.length){list.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px;">Aucune alerte active</div>';return;}
+  list.innerHTML=alerts.map(a=>`
+    <div class="alert-tile ${a.cls} ${a.read?'read':''}" data-alert-id="${a.id}" title="Cliquer pour marquer comme lu">
+      ${ALERT_ICONS[a.icon]||ALERT_ICONS.info}
+      <div class="alert-body"><div class="alert-title">${a.msg}</div><div class="alert-time">${a.time}</div></div>
+      <div class="alert-badge-wrap"><span class="badge ${a.badge}">${a.label}</span></div>
+      <button class="dismiss-btn" data-dismiss="${a.id}" title="Archiver">✕</button>
+    </div>`).join('');
+}
+
+document.getElementById('alerts-list').addEventListener('click',e=>{
+  const dismissBtn=e.target.closest('[data-dismiss]');
+  if(dismissBtn){
+    const id=parseInt(dismissBtn.dataset.dismiss);
+    alerts=alerts.filter(a=>a.id!==id);
+    renderAlerts(); showToast('Alerte archivée'); return;
+  }
+  const tile=e.target.closest('.alert-tile');
+  if(tile){
+    const id=parseInt(tile.dataset.alertId);
+    const a=alerts.find(a=>a.id===id); if(!a)return;
+    a.read=!a.read; renderAlerts();
+    showToast(a.read?'Alerte marquée comme lue':'Alerte réactivée');
+  }
+});
+
+// ── AUTOMATIONS ───────────────────────────────────────────
+let automations=[
+  {id:1,name:'Éclairage automatique',si:'heure = 08:00',alors:'allumer LED à 75%',on:true},
+  {id:2,name:'Régulation température',si:'temp < 23°C',alors:'activer chauffage',on:true},
+  {id:3,name:'Alerte niveau eau',si:'niveau < 80%',alors:'envoyer notification',on:true},
+  {id:4,name:'CO₂ nocturne',si:'heure = 22:00',alors:'couper diffuseur CO₂',on:false},
+];
+
+function renderAutomations(){
+  document.getElementById('automations-list').innerHTML=automations.map(a=>`
+    <div class="auto-tile" style="${a.on?'':'opacity:.6'}">
+      <div class="auto-icon ${a.on?'':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+      <div class="auto-body">
+        <div class="auto-name">${a.name}</div>
+        <div class="auto-rule-text"><span class="auto-kw kw-si">SI</span>${a.si}</div>
+        <div class="auto-rule-text"><span class="auto-kw kw-alors">ALORS</span>${a.alors}</div>
+      </div>
+      <div class="toggle ${a.on?'on':''}" data-action="auto-toggle" data-id="${a.id}"></div>
+    </div>`).join('');
+}
+
+document.getElementById('automations-list').addEventListener('click',e=>{
+  const el=e.target.closest('[data-action="auto-toggle"]'); if(!el)return;
+  const id=parseInt(el.dataset.id);
+  const a=automations.find(a=>a.id===id); if(!a)return;
+  a.on=!a.on; renderAutomations();
+  showToast(`${a.name} : ${a.on?'activée ✓':'désactivée'}`);
+});
+
+// ── TÂCHES ────────────────────────────────────────────────
+let tasks=[
+  {id:1,name:'Changement d\'eau 30%',date:'19 mars 2026',done:true,urgent:false},
+  {id:2,name:'Nettoyer filtre externe',date:'22 mars 2026',done:false,urgent:false},
+  {id:3,name:'Calibrer sonde pH',date:"Aujourd'hui",done:false,urgent:true},
+  {id:4,name:'Tailler plantes aquatiques',date:'25 mars 2026',done:false,urgent:false},
+  {id:5,name:'Tester NO₂',date:'20 mars 2026',done:true,urgent:false},
+];
+
+function renderTasks(){
+  document.getElementById('tasks-list').innerHTML=tasks.map(t=>`
+    <div class="task-tile ${t.urgent?'urgent':''} ${t.done?'done':''}" data-task-id="${t.id}" title="Cliquer pour cocher/décocher">
+      <div class="task-check ${t.done?'checked':''}">
+        ${t.done?`<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" width="10" height="10"><polyline points="20 6 9 17 4 12"/></svg>`:''}
+      </div>
+      <div class="task-body">
+        <div class="task-name">${t.name}</div>
+        <div class="task-date">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          ${t.date}
+          ${t.urgent&&!t.done?`<span class="badge badge-red">Urgent</span>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+document.getElementById('tasks-list').addEventListener('click',e=>{
+  const tile=e.target.closest('.task-tile'); if(!tile)return;
+  const id=parseInt(tile.dataset.taskId);
+  const t=tasks.find(t=>t.id===id); if(!t)return;
+  t.done=!t.done; renderTasks();
+  showToast(t.done?`"${t.name}" complétée ✓`:`"${t.name}" remise en attente`);
+});
+
+// ── ACTIONS FOOTER ────────────────────────────────────────
+function openSettings(){
+  showModal(`
+    <div style="font-family:var(--font-title);font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:16px;">Paramètres</div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--text-primary);">Notifications alertes<div class="toggle on" style="pointer-events:none"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--text-primary);">Rapport quotidien<div class="toggle on" style="pointer-events:none"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--text-primary);">Seuil alerte batterie<span style="font-family:var(--font-title);font-weight:700;color:var(--green)">20%</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--text-primary);">Volume bac<span style="font-family:var(--font-title);font-weight:700;">200 L</span></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn-action" onclick="closeModal()">Fermer</button></div>`);
+}
+
+function startMaintenance(){
+  showModal(`
+    <div style="font-family:var(--font-title);font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:12px;">Démarrer la maintenance</div>
+    <p style="font-size:13px;color:var(--text-primary);margin-bottom:10px;">Cette action va :</p>
+    <ul style="font-size:12px;color:var(--text-secondary);padding-left:16px;display:flex;flex-direction:column;gap:5px;margin-bottom:20px;">
+      <li>Suspendre les automations</li><li>Conserver filtration et chauffage actifs</li>
+      <li>Éteindre l'éclairage et le CO₂</li><li>Activer le mode manuel</li>
+    </ul>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn-action" onclick="closeModal()">Annuler</button>
+      <button class="btn-action" style="background:var(--green);color:white;border-color:var(--green);" onclick="closeModal();showToast('Mode maintenance activé')">Confirmer</button>
+    </div>`);
+}
+
+function openRoutineModal(){
+  showModal(`
+    <div style="font-family:var(--font-title);font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:16px;">Programmer une routine</div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+      <div><div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;font-family:var(--font-title);letter-spacing:.08em;text-transform:uppercase;">Heure</div>
+        <input type="time" value="08:00" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);font-family:var(--font-title);font-size:14px;color:var(--text-primary);"></div>
+      <div><div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;font-family:var(--font-title);letter-spacing:.08em;text-transform:uppercase;">Action</div>
+        <select style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);font-family:var(--font-title);font-size:13px;color:var(--text-primary);">
+          <option>Allumer éclairage LED</option><option>Éteindre diffuseur CO₂</option><option>Démarrer nourrissage</option><option>Activer mode économie</option>
+        </select></div>
+      <div><div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;font-family:var(--font-title);letter-spacing:.08em;text-transform:uppercase;">Répétition</div>
+        <select style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);font-family:var(--font-title);font-size:13px;color:var(--text-primary);">
+          <option>Tous les jours</option><option>Jours de semaine</option><option>Week-end</option><option>Une fois</option>
+        </select></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn-action" onclick="closeModal()">Annuler</button>
+      <button class="btn-action" style="background:var(--green);color:white;border-color:var(--green);" onclick="closeModal();showToast('Routine programmée ✓')">Enregistrer</button>
+    </div>`);
+}
+
+function startCalibration(){
+  showModal(`
+    <div style="font-family:var(--font-title);font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:12px;">Calibration des capteurs</div>
+    <div id="cal-steps" style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;min-height:80px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn-action" id="cal-close" style="display:none;" onclick="closeModal()">Fermer</button></div>`);
+  const steps=['Température…','pH…','O₂…','CO₂…','Conductivité…'];
+  const container=document.getElementById('cal-steps'); let i=0;
+  function next(){
+    if(i>=steps.length){document.getElementById('cal-close').style.display='flex';showToast('Calibration terminée ✓');return;}
+    const div=document.createElement('div');
+    div.style.cssText='display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-muted);';
+    div.innerHTML=`<span style="width:12px;height:12px;border-radius:50%;border:2px solid var(--border-mid);border-top-color:var(--green);animation:spin .6s linear infinite;flex-shrink:0;display:block;"></span>${steps[i]}`;
+    container.appendChild(div);
+    setTimeout(()=>{div.querySelector('span').style.cssText='width:12px;height:12px;border-radius:50%;background:var(--green);flex-shrink:0;display:block;';div.style.color='var(--text-primary)';i++;next();},800);
+  }
+  next();
+}
+
+function confirmEmergency(){
+  let countdown=5;
+  showModal(`
+    <div style="text-align:center;">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--red-dim);border:2px solid var(--red-border);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" width="26" height="26"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+      </div>
+      <div style="font-family:var(--font-title);font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--red);margin-bottom:8px;">COUPURE D'URGENCE</div>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Toutes les sorties vont être coupées.<br>La batterie prend le relais selon les priorités.</p>
+      <div style="font-family:var(--font-title);font-size:32px;font-weight:700;color:var(--red);margin-bottom:16px;" id="em-countdown">${countdown}</div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="btn-action" onclick="closeModal();clearInterval(window._emTimer);showToast('Coupure annulée')">Annuler</button>
+        <button class="btn-action danger" onclick="closeModal();clearInterval(window._emTimer);showToast('⚡ Coupure activée',4000)">Confirmer maintenant</button>
+      </div>
+    </div>`);
+  window._emTimer=setInterval(()=>{
+    countdown--;
+    const el=document.getElementById('em-countdown');
+    if(!el){clearInterval(window._emTimer);return;}
+    if(countdown<=0){clearInterval(window._emTimer);closeModal();showToast('⚡ Coupure d\'urgence activée',4000);}
+    else el.textContent=countdown;
+  },1000);
+}
+
+// ── INIT ──────────────────────────────────────────────────
+injectStatusDot();
+renderDashboardModules();
+renderAlerts();
+renderAutomations();
+renderTasks();
+
+// Polling temps réel — met à jour les jauges et l'énergie
+RhéanovaAPI.startPolling(
+  status => { /* TODO: mettre à jour les jauges avec status */ },
+  energy  => { /* TODO: mettre à jour les stats énergie avec energy */ }
+);
+</script>
+</body>
+</html>

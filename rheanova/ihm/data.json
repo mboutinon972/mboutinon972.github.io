@@ -1,0 +1,250 @@
+{
+  "meta": {
+    "version": "1.0",
+    "lastUpdatedByESP": null,
+    "lastUpdatedByIHM": null,
+    "demo": true
+  },
+  "status": {
+    "temperature": 24.6,
+    "ph": 7.2,
+    "co2": 26,
+    "o2": 7.4,
+    "no2": 0.2,
+    "conductivity": 420,
+    "waterLevel": 86,
+    "light": 75,
+    "updatedAt": null
+  },
+  "energy": {
+    "consumptionToday": 3.2,
+    "batteryLevel": 68,
+    "batteryAutonomy": 14,
+    "batteryVoltage": 12.4,
+    "batteryModel": "LiFePO4 100Ah 12V",
+    "instantPower": 148,
+    "peakPower": 210,
+    "monthlySaving": 12,
+    "mode": "auto",
+    "sources": [
+      {
+        "id": "secteur",
+        "name": "Secteur 230V",
+        "current": 3.1,
+        "voltage": 230,
+        "status": "active"
+      },
+      {
+        "id": "solaire",
+        "name": "Panneaux solaires",
+        "current": 1.8,
+        "voltage": 18,
+        "status": "charging"
+      },
+      {
+        "id": "batterie",
+        "name": "Batterie",
+        "current": 0,
+        "voltage": 12.4,
+        "status": "standby"
+      }
+    ],
+    "updatedAt": null
+  },
+  "modules": {
+    "filtration": {
+      "on": true,
+      "watt": 45,
+      "debit": 850,
+      "updatedAt": "2026-12-15T08:00:00Z"
+    },
+    "chauffage": {
+      "on": false,
+      "watt": 0,
+      "tempActuelle": 24.6,
+      "updatedAt": "2026-12-15T08:00:00Z",
+      "tempCible": 25
+    },
+    "eclairage": {
+      "on": true,
+      "watt": 32,
+      "puissance": 75,
+      "updatedAt": "2026-12-15T08:00:00Z"
+    },
+    "co2": {
+      "on": true,
+      "watt": 8,
+      "co2Actuel": 26,
+      "updatedAt": "2026-12-15T08:00:00Z"
+    },
+    "pompe_o2": {
+      "on": true,
+      "watt": 12,
+      "o2Actuel": 7.4,
+      "updatedAt": "2026-12-15T08:00:00Z"
+    },
+    "nourriture": {
+      "on": false,
+      "watt": 0,
+      "prochain": "18:00",
+      "updatedAt": "2026-12-15T08:00:00Z"
+    }
+  },
+  "commands": {
+    "filtration": {
+      "on": true,
+      "updatedAt": null,
+      "acquittedAt": null
+    },
+    "chauffage": {
+      "on": false,
+      "updatedAt": null,
+      "acquittedAt": null
+    },
+    "eclairage": {
+      "on": true,
+      "updatedAt": null,
+      "acquittedAt": null
+    },
+    "co2": {
+      "on": true,
+      "updatedAt": null,
+      "acquittedAt": null
+    },
+    "pompe_o2": {
+      "on": true,
+      "updatedAt": null,
+      "acquittedAt": null
+    },
+    "nourriture": {
+      "on": false,
+      "updatedAt": null,
+      "acquittedAt": null
+    },
+    "energyMode": {
+      "mode": "auto",
+      "updatedAt": null,
+      "acquittedAt": null
+    }
+  },
+  "automations": [
+    {
+      "id": 1,
+      "name": "Éclairage automatique",
+      "condVar": "heure",
+      "condOp": "=",
+      "condVal": "08:00",
+      "condition": "heure = 08:00",
+      "action": "Allumer éclairage",
+      "active": true,
+      "createdAt": null,
+      "lastTriggeredAt": null
+    },
+    {
+      "id": 2,
+      "name": "Régulation température",
+      "condVar": "temperature",
+      "condOp": "<",
+      "condVal": "23",
+      "condition": "temperature < 23",
+      "action": "Activer chauffage",
+      "active": true,
+      "createdAt": null,
+      "lastTriggeredAt": null
+    },
+    {
+      "id": 3,
+      "name": "Alerte niveau eau",
+      "condVar": "niveau",
+      "condOp": "<",
+      "condVal": "80",
+      "condition": "niveau < 80",
+      "action": "Envoyer notification",
+      "active": true,
+      "createdAt": null,
+      "lastTriggeredAt": null
+    },
+    {
+      "id": 4,
+      "name": "Extinction éclairage",
+      "condVar": "heure",
+      "condOp": "=",
+      "condVal": "22:00",
+      "condition": "heure = 22:00",
+      "action": "Éteindre éclairage",
+      "active": true,
+      "createdAt": null,
+      "lastTriggeredAt": null
+    },
+    {
+      "id": 5,
+      "name": "CO₂ nocturne",
+      "condVar": "heure",
+      "condOp": "=",
+      "condVal": "22:00",
+      "condition": "heure = 22:00",
+      "action": "Couper diffuseur CO₂",
+      "active": false,
+      "createdAt": null,
+      "lastTriggeredAt": null
+    },
+    {
+      "id": 6,
+      "name": "Mode économie batterie",
+      "condVar": "batterie",
+      "condOp": "<",
+      "condVal": "20",
+      "condition": "batterie < 20",
+      "action": "Passer en mode économie",
+      "active": true,
+      "createdAt": null,
+      "lastTriggeredAt": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Changement d'eau 30%",
+      "date": "2026-12-18",
+      "done": false,
+      "urgent": false,
+      "category": "entretien",
+      "createdAt": null
+    },
+    {
+      "id": 2,
+      "name": "Nettoyer filtre externe",
+      "date": "2026-12-20",
+      "done": false,
+      "urgent": false,
+      "category": "entretien",
+      "createdAt": null
+    },
+    {
+      "id": 3,
+      "name": "Calibrer sonde pH",
+      "date": "2026-12-16",
+      "done": false,
+      "urgent": true,
+      "category": "mesure",
+      "createdAt": null
+    }
+  ],
+  "journal": [
+    {
+      "time": "14:32",
+      "msg": "Température stabilisée à 24,6 °C",
+      "cls": "info"
+    },
+    {
+      "time": "12:15",
+      "msg": "Éclairage activé automatiquement",
+      "cls": "ok"
+    },
+    {
+      "time": "08:00",
+      "msg": "Cycle d'éclairage démarré",
+      "cls": "ok"
+    }
+  ]
+}
