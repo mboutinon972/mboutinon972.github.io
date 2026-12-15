@@ -519,19 +519,56 @@ if(p.fs)h.style.fontSize=p.fs+"%";
 ["theme","contrast","font","space","motion","tint","calm","nums","simple","big","focus"].forEach(function(k){if(p[k])h.setAttribute("data-"+k,p[k]);});}catch(e){}})();
 </script>
 <style>
-/* ===== Fiches projet : synthèse, faits clés, technos, lien vers la page complète ===== */
-.projs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-@media(max-width:900px){.projs{grid-template-columns:minmax(0,1fr)}}
+/* ===== Page Développement : fiches projet, compétences par domaine, démo repliable ===== */
+.projs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:1080px){.projs{grid-template-columns:minmax(0,1fr)}}
 .proj .kind{font-weight:700;color:var(--c2);font-size:.92rem}
 .proj p{max-width:60ch}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 2px;padding:12px 0;border-block:2px solid var(--line)}
 .facts div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.facts dt{font-family:var(--font-display);font-weight:800;font-size:clamp(1.5rem,2.4vw,2rem);line-height:1;color:var(--fg);white-space:nowrap}
-.facts dd{margin:0;font-size:.88rem;color:var(--muted);line-height:1.35}
-.proj .actions{margin-top:6px}
-.sub2{margin-top:8px}
+.facts dt{font-family:var(--font-display);font-weight:800;font-size:clamp(1.5rem,2.2vw,1.9rem);line-height:1;color:var(--fg);white-space:nowrap}
+.facts dd{margin:0;font-size:.86rem;color:var(--muted);line-height:1.35}
+.proj .tags{margin-top:auto}
+.proj .actions{margin-top:4px}
 @media(max-width:420px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 html:root[data-font] .facts dt,html:root[data-calm] .facts dt{line-height:1.1}
+.doms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:2px solid var(--fg)}
+@media(max-width:1080px){.doms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.doms{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:980px){#projets>.projs,#competences>.doms{grid-column:1/-1}}
+.dom{display:flex;flex-direction:column;gap:8px;padding:18px 18px 18px 0;border-bottom:1px solid var(--line);min-width:0}
+.dom p{color:var(--muted);margin:0}
+.dom .tags{margin-top:auto}
+.dom .seen{font-size:.9rem;color:var(--fg)}
+.dom .seen span{color:var(--muted)}
+.dom .seen a{font-weight:700;color:var(--fg);margin-right:8px}
+.more{color:var(--muted);margin:0}
+.more strong{color:var(--fg)}
+.demobox{display:flex;flex-direction:column;gap:18px}
+.demobox>summary{list-style:none;align-self:flex-start;width:max-content}
+.demobox>summary::-webkit-details-marker{display:none}
+.demobox .cl,.demobox[open] .op{display:none}
+.demobox[open] .cl{display:inline}
+.demobox[open]>summary{margin-bottom:12px}
+.olist{list-style:none;margin:0;padding:0;border-top:2px solid var(--fg)}
+.olist li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 200px;gap:8px 24px;align-items:baseline;padding-block:14px;border-bottom:1px solid var(--line)}
+.olist h3{margin:0;font-size:1.05rem}
+.olist p{margin:0;color:var(--muted)}
+.olist .tags{margin:0;padding:0;justify-content:flex-end}
+@media(max-width:860px){.olist .tags{justify-content:flex-start}}
+@media(max-width:860px){.olist li{grid-template-columns:minmax(0,1fr)}}
+.frise{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid var(--fg)}
+.frise li{display:flex;flex-direction:column;gap:6px;padding:14px 16px 0 0;position:relative;min-width:0}
+.frise li::before{content:"";position:absolute;top:-9px;left:0;width:12px;height:12px;background:var(--c2);border:2px solid var(--fg)}
+.frise .mono{font-weight:700;color:var(--fg);font-size:.92rem}
+.frise li span:last-child{color:var(--muted);font-size:.95rem}
+@media(max-width:860px){.frise{grid-template-columns:minmax(0,1fr);border-top:none;border-left:3px solid var(--fg)}.frise li{padding:0 0 16px 18px}.frise li::before{top:4px;left:-8px}}
+</style>
+<style>
+/* ===== Menu global, identique sur toutes les pages ===== */
+header.top nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+header.top nav a{white-space:nowrap}
+header.top nav a[aria-current="page"],header.top nav a.parent{border-bottom-color:var(--c2)}
 </style>
 </head>
 <body>
@@ -540,12 +577,10 @@ html:root[data-font] .facts dt,html:root[data-calm] .facts dt{line-height:1.1}
 <header class="top">
   <a class="brand" href="index.html"><svg class="mono-b" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M24,12 H58 Q78,12 78,30 Q78,43 65,49 Q83,54 83,69 Q83,88 60,88 H24 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M36,60 V26 L49,46 L62,26 V60" fill="none" stroke="var(--bg)" stroke-width="7"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,82.9 L34.4,82.9 L34.9,82.9 L35.4,82.8 L35.9,82.7 L36.3,82.5 L36.8,82.3 L37.3,82.1 L37.8,81.7 L38.2,81.2 L38.7,80.6 L39.2,79.8 L39.7,78.9 L40.1,77.8 L40.6,76.5 L41.1,75.1 L41.6,73.7 L42.0,72.1 L42.5,70.6 L43.0,69.1 L43.5,67.8 L44.0,66.6 L44.4,65.8 L44.9,65.2 L45.4,65.1 L45.9,65.2 L46.3,65.8 L46.8,66.6 L47.3,67.8 L47.8,69.1 L48.2,70.6 L48.7,72.1 L49.2,73.7 L49.7,75.1 L50.1,76.5 L50.6,77.8 L51.1,78.9 L51.6,79.8 L52.0,80.6 L52.5,81.2 L53.0,81.7 L53.5,82.1 L54.0,82.3 L54.4,82.5 L54.9,82.7 L55.4,82.8 L55.9,82.9 L56.3,82.9 L56.8,82.9 L57.3,83.0 L57.8,83.0 L58.2,83.0 L58.7,83.0 L59.2,83.0 L59.7,83.0 L60.1,83.0 L60.6,83.0 L61.1,83.0 L61.6,83.0 L62.0,83.0 L62.5,83.0 L63.0,83.0 L63.5,83.0 L64.0,83.0 L64.4,83.0 L64.9,83.0 L65.4,83.0 L65.9,83.0 L66.3,83.0 L66.8,83.0 L67.3,83.0 L67.8,83.0 L68.2,83.0 L68.7,83.0 L69.2,83.0 L69.7,83.0 L70.1,83.0 L70.6,83.0 L71.1,83.0 L71.6,83.0 L72.0,83.0 L72.5,83.0 L73.0,83.0 L73.0,83 Z" fill="#6C7BE8"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,83.0 L34.4,83.0 L34.9,83.0 L35.4,83.0 L35.9,83.0 L36.3,83.0 L36.8,83.0 L37.3,83.0 L37.8,83.0 L38.2,83.0 L38.7,83.0 L39.2,83.0 L39.7,83.0 L40.1,83.0 L40.6,82.9 L41.1,82.9 L41.6,82.9 L42.0,82.8 L42.5,82.7 L43.0,82.6 L43.5,82.5 L44.0,82.3 L44.4,82.1 L44.9,81.8 L45.4,81.4 L45.9,81.0 L46.3,80.5 L46.8,79.9 L47.3,79.2 L47.8,78.5 L48.2,77.7 L48.7,76.8 L49.2,76.0 L49.7,75.1 L50.1,74.2 L50.6,73.4 L51.1,72.8 L51.6,72.2 L52.0,71.7 L52.5,71.5 L53.0,71.4 L53.5,71.5 L54.0,71.7 L54.4,72.2 L54.9,72.8 L55.4,73.4 L55.9,74.2 L56.3,75.1 L56.8,76.0 L57.3,76.8 L57.8,77.7 L58.2,78.5 L58.7,79.2 L59.2,79.9 L59.7,80.5 L60.1,81.0 L60.6,81.4 L61.1,81.8 L61.6,82.1 L62.0,82.3 L62.5,82.5 L63.0,82.6 L63.5,82.7 L64.0,82.8 L64.4,82.9 L64.9,82.9 L65.4,82.9 L65.9,83.0 L66.3,83.0 L66.8,83.0 L67.3,83.0 L67.8,83.0 L68.2,83.0 L68.7,83.0 L69.2,83.0 L69.7,83.0 L70.1,83.0 L70.6,83.0 L71.1,83.0 L71.6,83.0 L72.0,83.0 L72.5,83.0 L73.0,83.0 L73.0,83 Z" fill="#A9B5FF"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,83.0 L34.4,83.0 L34.9,83.0 L35.4,83.0 L35.9,83.0 L36.3,83.0 L36.8,83.0 L37.3,83.0 L37.8,83.0 L38.2,83.0 L38.7,83.0 L39.2,83.0 L39.7,83.0 L40.1,83.0 L40.6,83.0 L41.1,83.0 L41.6,83.0 L42.0,83.0 L42.5,83.0 L43.0,83.0 L43.5,83.0 L44.0,83.0 L44.4,83.0 L44.9,83.0 L45.4,83.0 L45.9,83.0 L46.3,83.0 L46.8,82.9 L47.3,82.9 L47.8,82.9 L48.2,82.9 L48.7,82.8 L49.2,82.7 L49.7,82.7 L50.1,82.5 L50.6,82.4 L51.1,82.3 L51.6,82.1 L52.0,81.8 L52.5,81.6 L53.0,81.3 L53.5,81.0 L54.0,80.6 L54.4,80.2 L54.9,79.7 L55.4,79.3 L55.9,78.8 L56.3,78.4 L56.8,77.9 L57.3,77.5 L57.8,77.1 L58.2,76.8 L58.7,76.5 L59.2,76.3 L59.7,76.2 L60.1,76.1 L60.6,76.2 L61.1,76.3 L61.6,76.5 L62.0,76.8 L62.5,77.1 L63.0,77.5 L63.5,77.9 L64.0,78.4 L64.4,78.8 L64.9,79.3 L65.4,79.7 L65.9,80.2 L66.3,80.6 L66.8,81.0 L67.3,81.3 L67.8,81.6 L68.2,81.8 L68.7,82.1 L69.2,82.3 L69.7,82.4 L70.1,82.5 L70.6,82.7 L71.1,82.7 L71.6,82.8 L72.0,82.9 L72.5,82.9 L73.0,82.9 L73.0,83 Z" fill="#FF8A4C"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,82.9 L34.4,82.9 L34.9,82.9 L35.4,82.8 L35.9,82.7 L36.3,82.5 L36.8,82.3 L37.3,82.1 L37.8,81.7 L38.2,81.2 L38.7,80.6 L39.2,79.8 L39.7,78.8 L40.1,77.7 L40.6,76.5 L41.1,75.1 L41.6,73.5 L42.0,71.9 L42.5,70.3 L43.0,68.7 L43.5,67.2 L44.0,65.9 L44.4,64.8 L44.9,64.0 L45.4,63.5 L45.9,63.2 L46.3,63.2 L46.8,63.5 L47.3,63.9 L47.8,64.5 L48.2,65.1 L48.7,65.8 L49.2,66.4 L49.7,66.9 L50.1,67.3 L50.6,67.6 L51.1,67.9 L51.6,68.0 L52.0,68.2 L52.5,68.3 L53.0,68.4 L53.5,68.5 L54.0,68.7 L54.4,68.9 L54.9,69.2 L55.4,69.5 L55.9,69.9 L56.3,70.4 L56.8,70.8 L57.3,71.3 L57.8,71.8 L58.2,72.3 L58.7,72.7 L59.2,73.2 L59.7,73.7 L60.1,74.1 L60.6,74.6 L61.1,75.1 L61.6,75.6 L62.0,76.1 L62.5,76.6 L63.0,77.1 L63.5,77.7 L64.0,78.2 L64.4,78.7 L64.9,79.2 L65.4,79.7 L65.9,80.1 L66.3,80.6 L66.8,80.9 L67.3,81.3 L67.8,81.6 L68.2,81.8 L68.7,82.1 L69.2,82.3 L69.7,82.4 L70.1,82.5 L70.6,82.7 L71.1,82.7 L71.6,82.8 L72.0,82.9 L72.5,82.9 L73.0,82.9 L73.0,83" fill="none" stroke="#E8EDFF" stroke-width="1.7" stroke-linejoin="round"/></svg>Mathieu Boutinon</a>
   <nav aria-label="Navigation">
-    <a href="index.html" data-i18n="nav_home"></a>
-    <a href="#offre" data-i18n="nav_offer"></a>
-    <a href="#demo" data-i18n="nav_demo"></a>
-    <a href="#realisations" data-i18n="nav_work"></a>
-    <a href="#parcours" data-i18n="nav_path"></a>
-    <a href="#contact" data-i18n="nav_contact"></a>
+    <a href="index.html" data-i18n="gn_home"></a>
+    <a href="developpement.html" data-i18n="gn_dev" aria-current="page"></a>
+    <a href="projet.html" data-i18n="gn_pm"></a>
+    <a href="#contact" data-i18n="gn_contact"></a>
     <a href="cv/CV_Mathieu_Boutinon_Dev_FR.pdf" data-cv="Dev" data-i18n="cv_link" target="_blank" rel="noopener"></a>
     <span class="lang" role="group" aria-label="Langue / Language">
       <button type="button" id="lang-fr" aria-pressed="true">FR</button>
@@ -562,34 +597,61 @@ html:root[data-font] .facts dt,html:root[data-calm] .facts dt{line-height:1.1}
     <p class="lead" data-i18n="lead"></p>
     <span class="chip"><i></i><span data-i18n="avail"></span></span>
     <div class="actions">
-      <a class="btn primary" href="#demo" data-i18n="cta_demo"></a>
+      <a class="btn primary" href="#projets" data-i18n="cta_proj"></a>
+      <a class="btn ghost" href="cv/CV_Mathieu_Boutinon_Dev_FR.pdf" data-cv="Dev" data-i18n="cv_btn" target="_blank" rel="noopener"></a>
       <a class="btn ghost" href="#contact" data-i18n="cta_contact"></a>
     </div>
   </div>
 
-  <section id="chiffres" class="proofsec" aria-label="Chiffres">
-    <h2 data-i18n="proof_h"></h2>
-    <div class="proof">
-      <div><span class="num n1" data-i18n="n1"></span><small data-i18n="l1"></small></div>
-      <div><span class="num n2" data-i18n="n2"></span><small data-i18n="l2"></small></div>
-      <div><span class="num n3" data-i18n="n3"></span><small data-i18n="l3"></small></div>
-      <div><span class="num n1" data-i18n="n4"></span><small data-i18n="l4"></small></div>
+  <section id="projets">
+    <h2 data-i18n="work_h"></h2>
+    <p class="intro" data-i18n="work_i"></p>
+    <div class="projs">
+      <article class="card proj" id="p-ugv">
+        <p class="kind" data-i18n="p1_k"></p>
+        <h3 data-i18n="p1_t"></h3>
+        <p data-i18n="p1_s"></p>
+        <dl class="facts"><div><dt data-i18n="p1f1n"></dt><dd data-i18n="p1f1l"></dd></div><div><dt data-i18n="p1f2n"></dt><dd data-i18n="p1f2l"></dd></div><div><dt data-i18n="p1f3n"></dt><dd data-i18n="p1f3l"></dd></div></dl>
+        <div class="tags"><span>Python</span><span>YOLOv8</span><span data-i18n="tg_kalman"></span><span>PPO</span><span>Flask</span><span>SQLite</span></div>
+        <div class="actions"><a class="btn primary" href="ugv-ia.html" data-i18n="p1_a"></a><a class="btn ghost" href="ugv-ia.html#demos" data-i18n="p1_b"></a></div>
+      </article>
+      <article class="card proj" id="p-photolys">
+        <p class="kind" data-i18n="p2_k"></p>
+        <h3 data-i18n="p2_t"></h3>
+        <p data-i18n="p2_s"></p>
+        <dl class="facts"><div><dt data-i18n="p2f1n"></dt><dd data-i18n="p2f1l"></dd></div><div><dt data-i18n="p2f2n"></dt><dd data-i18n="p2f2l"></dd></div><div><dt data-i18n="p2f3n"></dt><dd data-i18n="p2f3l"></dd></div></dl>
+        <div class="tags"><span>JavaScript</span><span>MCR-ALS</span><span>SVD</span><span>Ridge</span><span>Dataviz</span><span>UV-Vis</span></div>
+        <div class="actions"><a class="btn primary" href="#demo" data-i18n="p2_a"></a></div><p class="note" data-i18n="p2_n"></p>
+      </article>
+      <article class="card proj" id="p-rheanova">
+        <p class="kind" data-i18n="p3_k"></p>
+        <h3 data-i18n="p3_t"></h3>
+        <p data-i18n="p3_s"></p>
+        <dl class="facts"><div><dt data-i18n="p3f1n"></dt><dd data-i18n="p3f1l"></dd></div><div><dt data-i18n="p3f2n"></dt><dd data-i18n="p3f2l"></dd></div><div><dt data-i18n="p3f3n"></dt><dd data-i18n="p3f3l"></dd></div></dl>
+        <div class="tags"><span>JavaScript</span><span>ESP32-S3</span><span>PostgreSQL</span><span>TimescaleDB</span><span>Docker</span><span>Python</span></div>
+        <div class="actions"><a class="btn primary" href="rheanova.html" data-i18n="p3_a"></a><a class="btn ghost" href="rheanova/ihm/index.html" data-i18n="p3_b"></a></div>
+      </article>
     </div>
   </section>
-  
-  <section id="offre">
-    <h2 data-i18n="offer_h"></h2>
-    <p class="intro" data-i18n="offer_intro"></p>
-    <div class="steps">
-      <div class="step"><span class="mono" data-kj="n1"><span lang="ja">一</span><span class="arn" aria-hidden="true">1</span></span><h3 data-i18n="s1_t"></h3><p data-i18n="s1_d"></p></div>
-      <div class="step"><span class="mono" data-kj="n2"><span lang="ja">二</span><span class="arn" aria-hidden="true">2</span></span><h3 data-i18n="s2_t"></h3><p data-i18n="s2_d"></p></div>
-      <div class="step"><span class="mono" data-kj="n3"><span lang="ja">三</span><span class="arn" aria-hidden="true">3</span></span><h3 data-i18n="s3_t"></h3><p data-i18n="s3_d"></p></div>
+
+  <section id="competences">
+    <h2 data-i18n="skills_h"></h2>
+    <p class="intro" data-i18n="skills_i"></p>
+    <div class="doms">
+      <div class="dom"><h3 data-i18n="k1_t"></h3><p data-i18n="k1_d"></p><div class="tags"><span>Python</span><span>YOLOv8</span><span>PPO</span><span>Kalman</span></div><p class="seen"><span data-i18n="seen"></span> <a href="#p-ugv">UGV-IA</a></p></div>
+      <div class="dom"><h3 data-i18n="k2_t"></h3><p data-i18n="k2_d"></p><div class="tags"><span>ESP32-S3</span><span>JSON</span></div><p class="seen"><span data-i18n="seen"></span> <a href="#p-rheanova">Rhéanova</a></p></div>
+      <div class="dom"><h3 data-i18n="k3_t"></h3><p data-i18n="k3_d"></p><div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>SVG</span></div><p class="seen"><span data-i18n="seen"></span> <a href="#p-photolys">Photolys</a> <a href="#p-rheanova">Rhéanova</a></p></div>
+      <div class="dom"><h3 data-i18n="k4_t"></h3><p data-i18n="k4_d"></p><div class="tags"><span>SQL</span><span>PostgreSQL</span><span>TimescaleDB</span><span>SQLite</span><span>Docker</span></div><p class="seen"><span data-i18n="seen"></span> <a href="#p-rheanova">Rhéanova</a> <a href="#p-ugv">UGV-IA</a></p></div>
+      <div class="dom"><h3 data-i18n="k5_t"></h3><p data-i18n="k5_d"></p><div class="tags"><span>TryHackMe</span></div><p class="seen"><span data-i18n="seen"></span> <a href="#p-ugv">UGV-IA</a> <a href="#autres" data-i18n="lk_pent"></a></p></div>
     </div>
+    <p class="more"><strong data-i18n="k_more_t"></strong> <span data-i18n="k_more"></span></p>
   </section>
 
   <section id="demo">
     <h2 data-i18n="demo_h"></h2>
     <p class="intro" data-i18n="demo_intro"></p>
+    <details class="demobox" id="demobox">
+      <summary class="btn ghost"><span class="op" data-i18n="demo_open"></span><span class="cl" data-i18n="demo_close"></span></summary>
     <div class="demo">
       <div class="chartbox">
         <div id="chart"></div>
@@ -615,39 +677,25 @@ html:root[data-font] .facts dt,html:root[data-calm] .facts dt{line-height:1.1}
       </div>
     </div>
     <p class="note" data-i18n="demo_note"></p>
+    </details>
   </section>
 
-  <section id="realisations">
-    <h2 data-i18n="work_h"></h2>
-    <p class="intro" data-i18n="work_i"></p>
-    <div class="projs">
-      <article class="card proj"><p class="kind" data-i18n="p1_k"></p><h3 data-i18n="w5_t"></h3><p data-i18n="p1_s"></p><dl class="facts"><div><dt data-i18n="p1f1n"></dt><dd data-i18n="p1f1l"></dd></div><div><dt data-i18n="p1f2n"></dt><dd data-i18n="p1f2l"></dd></div><div><dt data-i18n="p1f3n"></dt><dd data-i18n="p1f3l"></dd></div></dl><div class="tags"><span>Python</span><span>YOLOv8</span><span>Filtre de Kalman</span><span>PPO</span><span>Flask</span><span>SQLite</span></div><div class="actions"><a class="btn primary" href="ugv-ia.html" data-i18n="p1_a"></a><a class="btn ghost" href="ugv-ia.html#demos" data-i18n="p1_b"></a></div></article>
-      <article class="card proj"><p class="kind" data-i18n="p2_k"></p><h3 data-i18n="w1_t"></h3><p data-i18n="p2_s"></p><dl class="facts"><div><dt data-i18n="p2f1n"></dt><dd data-i18n="p2f1l"></dd></div><div><dt data-i18n="p2f2n"></dt><dd data-i18n="p2f2l"></dd></div><div><dt data-i18n="p2f3n"></dt><dd data-i18n="p2f3l"></dd></div></dl><div class="tags"><span>JavaScript</span><span>MCR-ALS</span><span>SVD</span><span>Ridge</span><span>Dataviz</span><span>UV-Vis</span></div><div class="actions"><a class="btn primary" href="#demo" data-i18n="p2_a"></a></div><p class="note" data-i18n="p2_n"></p></article>
-    </div>
-    <h3 class="sub2" data-i18n="other_h"></h3>
-    <div class="cards">
-      <article class="card"><h3 data-i18n="w3_t"></h3><p data-i18n="w3_d"></p><div class="tags"><span>ICP</span><span>Protocoles</span><span>Données</span></div></article>
-      <article class="card"><h3 data-i18n="w4_t"></h3><p data-i18n="w4_d"></p><div class="tags"><span>TryHackMe</span><span>Pentest</span></div></article>
-    </div>
-    <h2 data-i18n="skills_h"></h2>
-    <div class="skills">
-      <div><h3 data-i18n="k1_t"></h3><p>HTML, CSS, JavaScript, Python, SQL, PHP, C, VBA</p></div>
-      <div><h3 data-i18n="k2_t"></h3><p data-i18n="k2_d"></p></div>
-      <div><h3 data-i18n="k3_t"></h3><p data-i18n="k3_d"></p></div>
-      <div><h3 data-i18n="k4_t"></h3><p>Git, VS Code, PyCharm, Linux, Docker</p></div>
-    </div>
+  <section id="autres">
+    <h2 data-i18n="other_h"></h2>
+    <ul class="olist">
+      <li><h3 data-i18n="w3_t"></h3><p data-i18n="w3_d"></p><div class="tags"><span>ICP</span><span data-i18n="tg_proto"></span><span data-i18n="tg_data"></span></div></li>
+      <li><h3 data-i18n="w4_t"></h3><p data-i18n="w4_d"></p><div class="tags"><span>TryHackMe</span><span>Pentest</span></div></li>
+    </ul>
   </section>
 
   <section id="parcours">
     <h2 data-i18n="path_h"></h2>
-    <ul class="timeline">
+    <ol class="frise">
       <li><span class="mono" data-i18n="p1_y"></span><span data-i18n="p1_d"></span></li>
       <li><span class="mono" data-i18n="p2_y"></span><span data-i18n="p2_d"></span></li>
       <li><span class="mono">2022</span><span data-i18n="p3_d"></span></li>
       <li><span class="mono">2018</span><span data-i18n="p4_d"></span></li>
-    </ul>
-    <h2 data-i18n="beyond_h"></h2>
-    <p class="intro"><span data-i18n="beyond_d"></span> <a href="index.html#hors-ecran" data-i18n="beyond_link"></a></p>
+    </ol>
   </section>
 
   <section id="contact">
@@ -671,100 +719,214 @@ html:root[data-font] .facts dt,html:root[data-calm] .facts dt{line-height:1.1}
 <script>
 const I18N = {
   fr: {
-    cv_link:"CV (PDF)", cv_btn:"Télécharger mon CV",
+    gn_home:"Accueil",gn_dev:"Développement",gn_pm:"Gestion de projet",gn_contact:"Contact",
+    cv_link:"CV (PDF)",
+    cv_btn:"Télécharger mon CV",
     privacy:"Mesure d'audience anonyme, sans cookie (Umami).",
-    nav_home:"Accueil", proof_h:"En quelques chiffres", n1:"−55 %", l1:"d'erreur d'estimation par fusion de capteurs (filtre de Kalman), projet UGV-IA", n2:"88,2 %", l2:"de confiance moyenne de détection d'objets (YOLOv8)", n3:"35 pas", l3:"pour atteindre l'objectif avec l'agent entraîné, contre 151 pour un agent aléatoire", n4:"8", l4:"langages pratiqués, de HTML et JavaScript à Python, SQL et C",
-    inside_h:"Sous le capot", inside_i:"Deux schémas pour comprendre comment je structure un outil : la chaîne de traitement d'un outil d'analyse, et l'architecture du projet UGV-IA.",
-    fig_pipe_t:"Chaîne de traitement type d'un outil d'analyse spectrale", pp_in:"Entrée", pp_out:"Sortie", pp1:"Import", pp1s:"fichier de spectre", pp2:"Validation", pp2s:"entrées contrôlées", pp3:"Calcul", pp3s:"régression ridge", pp4:"Visualisation", pp4s:"graphique", pp5:"Résultat", pp5s:"part des bandes", pp_note:"Chaque étape est testable séparément, et les entrées sont validées avant tout calcul.",
-    fig_ugv_t:"Architecture du projet UGV-IA", u_cam:"Caméra", u_imu:"Capteurs", u_goal:"Objectif", u_yolo:"Détection", u_yolo_s:"YOLOv8", u_kal:"Estimation", u_kal_s:"filtre de Kalman", u_ppo:"Navigation", u_ppo_s:"renforcement (PPO)", u_sys:"Véhicule", u_sys_s:"SQL chiffrée, démo web",
- nav_pm:"Profil gestion de projet", nav_offer:"Offre", nav_demo:"Démo", nav_work:"Projets", nav_path:"Parcours", nav_contact:"Contact",
+    nav_home:"Accueil",
+    nav_pm:"Profil gestion de projet",
     eyebrow:"Systèmes d'information · outils pour la recherche",
     h1:"Je crée des outils applicatifs qui simplifient le quotidien.",
-    lead:"J'écoute le besoin, je construis une interface claire et un code fiable, et je pense à la sécurité dès la conception.",
+    lead:"J'écoute le besoin, je construis une interface claire et un code fiable, puis je sécurise et je documente pour que l'outil soit vraiment utilisé.",
     avail:"Ouvert aux projets de R&D, d'outils internes et d'IA appliquée",
-    cta_demo:"Essayer la démo", cta_contact:"Me contacter",
-    offer_h:"Ce que je propose", offer_intro:"Trois temps, que je reprends pour chaque outil.",
-    s1_t:"J'écoute", s1_d:"Je pars du quotidien de l'utilisateur et je reformule son besoin avant d'écrire du code.",
-    s2_t:"Je construis", s2_d:"Une interface simple en HTML, CSS et JavaScript, un moteur fiable en Python.",
-    s3_t:"Je sécurise et je transmets", s3_d:"Validation des entrées, bonnes pratiques issues de mon parcours de pentester, documentation et prise en main.",
-    demo_h:"Démo : retrouver les bandes d'un spectre",
+    cta_proj:"Voir les projets",
+    cta_contact:"Me contacter",
+    work_h:"Projets phares",
+    work_i:"Trois projets, chacun résumé en une fiche. Le détail est sur la page du projet.",
+    p1_k:"Projet de cours · IA appliquée · réalisé seul",
+    p1_t:"UGV-IA : drone terrestre autonome",
+    p1_s:"Un drone terrestre piloté par IA, avec l'humain dans la boucle : il détecte, se localise, navigue en essaim et propose une décision qu'un opérateur valide.",
+    p1f1n:"6",
+    p1f1l:"briques, du capteur à la décision",
+    p1f2n:"8",
+    p1f2l:"drones coordonnés par PPO",
+    p1f3n:"3",
+    p1f3l:"démos jouables en ligne",
+    p1_a:"Voir le projet complet",
+    p1_b:"Essayer les démos",
+    tg_kalman:"Filtre de Kalman",
+    p2_k:"CEA · outil livré à des chercheurs",
+    p2_t:"Photolys : désommation de spectres UV-Vis",
+    p2_s:"Une application web qui décompose des spectres UV-Vis pour suivre des réactions chimiques. Tout tourne dans le navigateur, sans installation ni serveur.",
+    p2f1n:"20 000",
+    p2f1l:"lignes de JavaScript, environ",
+    p2f2n:"2",
+    p2f2l:"laboratoires utilisateurs",
+    p2f3n:"0",
+    p2f3l:"installation ou serveur",
+    p2_a:"Essayer la démo de la méthode",
+    p2_n:"Le code et les données restent internes au CEA : la démo plus bas reproduit le principe.",
+    p3_k:"4e et 5e années · équipe de six · programmation",
+    p3_t:"Rhéanova : énergie d'un aquarium",
+    p3_s:"Gestion énergétique autonome (secteur, solaire, batterie) : programme de l'ESP32-S3, interface de supervision en 5 vues et serveur local PostgreSQL testé sous charge.",
+    p3f1n:"×25",
+    p3f1l:"de marge sur la capacité du serveur",
+    p3f2n:"1,6 s",
+    p3f2l:"pour restaurer 500 000 mesures",
+    p3f3n:"5",
+    p3f3l:"campagnes de tests serveur",
+    p3_a:"Voir le projet complet",
+    p3_b:"Essayer l'interface",
+    skills_h:"Compétences par domaine",
+    skills_i:"Chaque domaine renvoie au projet qui le montre, plutôt que de le redécrire.",
+    seen:"Vu dans :",
+    k1_t:"IA et vision",
+    k1_d:"Détection d'objets, fusion de capteurs et navigation par apprentissage par renforcement.",
+    k2_t:"Embarqué et capteurs",
+    k2_d:"Programme d'une carte ESP32-S3 : priorités d'énergie, seuils, règles et échanges avec l'interface.",
+    k3_t:"Interfaces web et dataviz",
+    k3_d:"Des interfaces pour des utilisateurs non informaticiens, avec graphiques interactifs, le tout dans le navigateur.",
+    k4_t:"Données et serveur",
+    k4_d:"Bases SQL, séries temporelles, sauvegarde et restauration, tests de charge.",
+    k5_t:"Sécurité",
+    k5_d:"Validation des entrées, base chiffrée et journal de décisions signé. Parcours pentester en cours.",
+    k_more_t:"Aussi",
+    k_more:"PHP, C, VBA · Git, VS Code, PyCharm, Linux",
+    lk_pent:"Parcours pentester",
+    demo_h:"Démo Photolys : retrouver les bandes d'un spectre",
     demo_intro:"Le spectre mesuré (points) additionne trois bandes qui se recouvrent. La régression ridge retrouve la part de chaque bande. Les données sont synthétiques et n'ont aucun lien avec les données du CEA.",
-    noise_l:"Bruit de mesure", lambda_l:"Régularisation λ", reseed:"Nouveau bruit",
-    th_band:"Bande", th_true:"Vraie", th_est:"Estimée", rms:"Erreur résiduelle (RMS)",
-    legend_meas:"Mesure", legend_fit:"Ajustement total", band:"Bande",
-    axis_x:"Longueur d'onde (nm)", axis_y:"Absorbance (u.a.)",
+    demo_open:"Ouvrir la démo",
+    demo_close:"Fermer la démo",
+    noise_l:"Bruit de mesure",
+    lambda_l:"Régularisation λ",
+    reseed:"Nouveau bruit",
+    th_band:"Bande",
+    th_true:"Vraie",
+    th_est:"Estimée",
+    rms:"Erreur résiduelle (RMS)",
+    legend_meas:"Mesure",
+    legend_fit:"Ajustement total",
+    band:"Bande",
+    axis_x:"Longueur d'onde (nm)",
+    axis_y:"Absorbance (u.a.)",
     chart_alt:"Spectre synthétique, mesure bruitée et ajustement par trois bandes",
     demo_note:"Ici les bandes sont bien séparées : un λ proche de 0 donne le meilleur résultat. Un λ plus grand sert quand les bandes se recouvrent davantage ou que le bruit domine, mais il tire les estimations vers zéro.",
-    work_h:"Projets", work_i:"Une synthèse de chaque projet, ses technos clés et un lien vers le détail.", other_h:"Autres travaux",
-    p1_k:"Projet de cours · IA appliquée · réalisé seul", p1_s:"Un drone terrestre piloté par IA, avec l'humain dans la boucle : il détecte, se localise, navigue en essaim et propose une décision qu'un opérateur valide.", p1f1n:"6", p1f1l:"briques, du capteur à la décision", p1f2n:"8", p1f2l:"drones coordonnés par PPO", p1f3n:"3", p1f3l:"démos jouables en ligne", p1_a:"Voir le projet complet", p1_b:"Essayer les démos",
-    p2_k:"CEA · outil livré à des chercheurs", p2_s:"Une application web qui décompose des spectres UV-Vis pour suivre des réactions chimiques. Tout tourne dans le navigateur, sans installation ni serveur.", p2f1n:"20 000", p2f1l:"lignes de JavaScript, environ", p2f2n:"2", p2f2l:"laboratoires utilisateurs", p2f3n:"0", p2f3l:"installation ou serveur", p2_a:"Essayer la démo de la méthode", p2_n:"Le code et les données restent internes au CEA : la démo ci-dessus reproduit le principe.",
-    w1_t:"Photolys : désommation de spectres UV-Vis", w1_d:"Application web de désommation spectrale UV-Vis, développée de zéro au CEA : tout se passe dans le navigateur, sans installation ni serveur (JavaScript, environ 20 000 lignes). Suivi de cinétiques par MCR-ALS, ajustement manuel avec résidu en temps réel, nombre d'espèces estimé par SVD, indicateurs de qualité (R², itérations), import CSV et Excel, exports CSV, PNG, SVG et PDF. Utilisée par des chimistes de deux laboratoires. Le code et les données restent internes au CEA.",
-    w3_t:"Méthode de dosage en solution", w3_d:"Développement d'une méthode de dosage des carbonates et hydrogénocarbonates (ICP, pH-métrie, conductimétrie), avec traitement des données et protocoles rédigés.",
-    w4_t:"Parcours pentester", w4_d:"En cours sur TryHackMe : apprendre à attaquer pour construire des outils qui résistent.",
-    w5_t:"UGV-IA : drone terrestre autonome", w5_d:"Projet de cours prévu pour une équipe, que j'ai entièrement réalisé seul : un drone terrestre piloté par IA, avec l'humain dans la boucle. Détection YOLOv8 réentraînée sur VisDrone, fusion de capteurs par filtre de Kalman (55 % d'erreur en moins), navigation par apprentissage par renforcement et journal de décisions signé. Stand de démonstration, poster et démos jouables en ligne.", w5_link:"Voir l'étude de cas et les démos",
-    skills_h:"Compétences",
-    k1_t:"Développement", k2_t:"Conception d'outils", k2_d:"Interfaces ergonomiques, visualisation de données, automatisation, modélisation de systèmes d'information.",
-    k3_t:"Sécurité", k3_d:"Parcours pentester en cours.", k4_t:"Environnement",
+    other_h:"Autres travaux",
+    w3_t:"Méthode de dosage en solution",
+    w3_d:"Dosage des carbonates et hydrogénocarbonates (ICP, pH-métrie, conductimétrie), avec traitement des données et protocoles rédigés.",
+    w4_t:"Parcours pentester",
+    w4_d:"En cours sur TryHackMe : apprendre à attaquer pour construire des outils qui résistent.",
+    tg_proto:"Protocoles",
+    tg_data:"Données",
     path_h:"Parcours",
-    p1_y:"2024 – aujourd'hui", p1_d:"Cycle ingénieur Systèmes d'Information et Génie Industriel à l'EPF. Ingénieur R&D en apprentissage au CEA (laboratoire LILA).",
-    p2_y:"2022 – 2024", p2_d:"BTS Métiers de la chimie. Technicien chimiste en apprentissage au CEA (laboratoire LMAT).",
+    p1_y:"2024 – aujourd'hui",
+    p1_d:"Cycle ingénieur Systèmes d'Information et Génie Industriel à l'EPF. Ingénieur R&D en apprentissage au CEA (laboratoire LILA).",
+    p2_y:"2022 – 2024",
+    p2_d:"BTS Métiers de la chimie. Technicien chimiste en apprentissage au CEA (laboratoire LMAT).",
     p3_d:"Baccalauréat STL, physique-chimie de laboratoire, mention Bien.",
     p4_d:"Stage d'observation en laboratoire de recherche pluridisciplinaire.",
-    beyond_h:"Au-delà du code",
-    beyond_d:"Président d'un club d'aïkido de 76 adhérents et titulaire du Brevet Fédéral Spécialité Jeunes, j'y ai appris à expliquer simplement et à faire progresser des débutants.",
-    beyond_link:"Lire la suite sur l'accueil",
     contact_h:"Contact",
     contact_p:"Vous avez un besoin d'outil, de traitement de données ou de pilotage de projet ? Écrivez-moi pour en parler.",
-    copy:"Copier l'adresse", mailto:"Ouvrir ma messagerie", linkedin:"Mon profil LinkedIn",
-    copied:"Adresse copiée.", copyfail:"Copie impossible ici : l'adresse est sélectionnée, copiez-la avec Ctrl+C."
+    copy:"Copier l'adresse",
+    mailto:"Ouvrir ma messagerie",
+    linkedin:"Mon profil LinkedIn",
+    copied:"Adresse copiée.",
+    copyfail:"Copie impossible ici : l'adresse est sélectionnée, copiez-la avec Ctrl+C."
   },
   en: {
-    cv_link:"CV (PDF)", cv_btn:"Download my CV",
+    gn_home:"Home",gn_dev:"Development",gn_pm:"Project management",gn_contact:"Contact",
+    cv_link:"CV (PDF)",
+    cv_btn:"Download my CV",
     privacy:"Anonymous, cookie-free audience measurement (Umami).",
-    nav_home:"Home", proof_h:"In a few figures", n1:"−55%", l1:"estimation error through sensor fusion (Kalman filter), UGV-IA project", n2:"88.2%", l2:"average confidence in object detection (YOLOv8)", n3:"35 steps", l3:"to reach the goal with the trained agent, versus 151 for a random agent", n4:"8", l4:"languages in use, from HTML and JavaScript to Python, SQL and C",
-    inside_h:"Under the hood", inside_i:"Two diagrams showing how I structure a tool: the processing chain of an analysis tool, and the architecture of the UGV-IA project.",
-    fig_pipe_t:"Typical processing chain of a spectral analysis tool", pp_in:"Input", pp_out:"Output", pp1:"Import", pp1s:"spectrum file", pp2:"Validation", pp2s:"inputs checked", pp3:"Computation", pp3s:"ridge regression", pp4:"Visualisation", pp4s:"chart", pp5:"Result", pp5s:"band shares", pp_note:"Each step can be tested on its own, and inputs are validated before any computation.",
-    fig_ugv_t:"UGV-IA project architecture", u_cam:"Camera", u_imu:"Sensors", u_goal:"Goal", u_yolo:"Detection", u_yolo_s:"YOLOv8", u_kal:"Estimation", u_kal_s:"Kalman filter", u_ppo:"Navigation", u_ppo_s:"RL (PPO)", u_sys:"Vehicle", u_sys_s:"encrypted SQL, web demo",
- nav_pm:"Project management profile", nav_offer:"Offer", nav_demo:"Demo", nav_work:"Projects", nav_path:"Background", nav_contact:"Contact",
+    nav_home:"Home",
+    nav_pm:"Project management profile",
     eyebrow:"Information systems · tools for research",
     h1:"I build application tools that make everyday life easier.",
-    lead:"I listen to the need, build a clear interface and reliable code, and think about security from the start.",
+    lead:"I listen to the need, build a clear interface and reliable code, then secure and document it so the tool actually gets used.",
     avail:"Open to R&D, internal tools and applied AI projects",
-    cta_demo:"Try the demo", cta_contact:"Get in touch",
-    offer_h:"What I offer", offer_intro:"Three steps, repeated for every tool.",
-    s1_t:"I listen", s1_d:"I start from the user's daily routine and restate their need before writing any code.",
-    s2_t:"I build", s2_d:"A simple interface in HTML, CSS and JavaScript, a reliable engine in Python.",
-    s3_t:"I secure and hand over", s3_d:"Input validation, good practice from my pentester training, documentation and onboarding.",
-    demo_h:"Demo: recovering the bands of a spectrum",
+    cta_proj:"See the projects",
+    cta_contact:"Get in touch",
+    work_h:"Featured projects",
+    work_i:"Three projects, each summed up in one card. The details are on each project's page.",
+    p1_k:"Course project · applied AI · built solo",
+    p1_t:"UGV-IA: autonomous ground vehicle",
+    p1_s:"An AI-piloted ground vehicle with a human in the loop: it detects, self-locates, navigates as a swarm and proposes a decision that an operator validates.",
+    p1f1n:"6",
+    p1f1l:"components, from sensor to decision",
+    p1f2n:"8",
+    p1f2l:"vehicles coordinated by PPO",
+    p1f3n:"3",
+    p1f3l:"playable online demos",
+    p1_a:"See the full project",
+    p1_b:"Try the demos",
+    tg_kalman:"Kalman filter",
+    p2_k:"CEA · tool delivered to researchers",
+    p2_t:"Photolys: UV-Vis spectral unmixing",
+    p2_s:"A web application that unmixes UV-Vis spectra to follow chemical reactions. Everything runs in the browser, with no install and no server.",
+    p2f1n:"20,000",
+    p2f1l:"lines of JavaScript, roughly",
+    p2f2n:"2",
+    p2f2l:"user laboratories",
+    p2f3n:"0",
+    p2f3l:"install or server",
+    p2_a:"Try the method demo",
+    p2_n:"Code and data stay internal to CEA: the demo below reproduces the principle.",
+    p3_k:"4th and 5th years · team of six · programming",
+    p3_t:"Rhéanova: an aquarium's energy",
+    p3_s:"Self-contained energy management (mains, solar, battery): ESP32-S3 program, a 5-view monitoring interface and a local PostgreSQL server tested under load.",
+    p3f1n:"×25",
+    p3f1l:"headroom on server capacity",
+    p3f2n:"1.6 s",
+    p3f2l:"to restore 500,000 measurements",
+    p3f3n:"5",
+    p3f3l:"server test campaigns",
+    p3_a:"See the full project",
+    p3_b:"Try the interface",
+    skills_h:"Skills by area",
+    skills_i:"Each area points to the project that shows it, instead of describing it again.",
+    seen:"Seen in:",
+    k1_t:"AI and vision",
+    k1_d:"Object detection, sensor fusion and reinforcement-learning navigation.",
+    k2_t:"Embedded and sensors",
+    k2_d:"Programming an ESP32-S3 board: energy priorities, thresholds, rules and data exchange with the interface.",
+    k3_t:"Web interfaces and dataviz",
+    k3_d:"Interfaces for non-technical users, with interactive charts, all in the browser.",
+    k4_t:"Data and server",
+    k4_d:"SQL databases, time series, backup and restore, load testing.",
+    k5_t:"Security",
+    k5_d:"Input validation, an encrypted database and a signed decision log. Pentester learning path in progress.",
+    k_more_t:"Also",
+    k_more:"PHP, C, VBA · Git, VS Code, PyCharm, Linux",
+    lk_pent:"Pentester path",
+    demo_h:"Photolys demo: recovering the bands of a spectrum",
     demo_intro:"The measured spectrum (dots) is the sum of three overlapping bands. Ridge regression recovers each band's share. The data are synthetic and unrelated to CEA data.",
-    noise_l:"Measurement noise", lambda_l:"Regularisation λ", reseed:"New noise",
-    th_band:"Band", th_true:"True", th_est:"Estimated", rms:"Residual error (RMS)",
-    legend_meas:"Measured", legend_fit:"Total fit", band:"Band",
-    axis_x:"Wavelength (nm)", axis_y:"Absorbance (a.u.)",
+    demo_open:"Open the demo",
+    demo_close:"Close the demo",
+    noise_l:"Measurement noise",
+    lambda_l:"Regularisation λ",
+    reseed:"New noise",
+    th_band:"Band",
+    th_true:"True",
+    th_est:"Estimated",
+    rms:"Residual error (RMS)",
+    legend_meas:"Measured",
+    legend_fit:"Total fit",
+    band:"Band",
+    axis_x:"Wavelength (nm)",
+    axis_y:"Absorbance (a.u.)",
     chart_alt:"Synthetic spectrum, noisy measurement and fit with three bands",
     demo_note:"Here the bands are well separated: a λ close to 0 gives the best result. A larger λ helps when bands overlap more or noise dominates, but it pulls the estimates towards zero.",
-    work_h:"Projects", work_i:"A summary of each project, its key technologies and a link to the details.", other_h:"Other work",
-    p1_k:"Course project · applied AI · built solo", p1_s:"An AI-piloted ground vehicle with a human in the loop: it detects, self-locates, navigates as a swarm and proposes a decision that an operator validates.", p1f1n:"6", p1f1l:"components, from sensor to decision", p1f2n:"8", p1f2l:"vehicles coordinated by PPO", p1f3n:"3", p1f3l:"playable online demos", p1_a:"See the full project", p1_b:"Try the demos",
-    p2_k:"CEA · tool delivered to researchers", p2_s:"A web application that unmixes UV-Vis spectra to follow chemical reactions. Everything runs in the browser, with no install and no server.", p2f1n:"20,000", p2f1l:"lines of JavaScript, roughly", p2f2n:"2", p2f2l:"user laboratories", p2f3n:"0", p2f3l:"install or server", p2_a:"Try the method demo", p2_n:"Code and data stay internal to CEA: the demo above reproduces the principle.",
-    w1_t:"Photolys: UV-Vis spectral unmixing", w1_d:"Web application for UV-Vis spectral unmixing, built from scratch at CEA: it runs entirely in the browser, with no install and no server (JavaScript, about 20,000 lines). Kinetics tracking with MCR-ALS, manual fitting with a live residual, number of species estimated by SVD, quality indicators (R², iterations), CSV and Excel import, CSV, PNG, SVG and PDF export. Used by chemists in two laboratories. Code and data stay internal to CEA.",
-    w3_t:"Solution assay method", w3_d:"Developed a method to measure carbonates and hydrogencarbonates (ICP, pH and conductivity), with data processing and written protocols.",
-    w4_t:"Pentester learning path", w4_d:"In progress on TryHackMe: learning to attack in order to build tools that hold up.",
-    w5_t:"UGV-IA: autonomous ground vehicle", w5_d:"A course project scoped for a team, which I built entirely on my own: an AI-piloted ground vehicle with a human in the loop. YOLOv8 detection retrained on VisDrone, extended Kalman filter sensor fusion (55% lower error), reinforcement-learning navigation and a signed decision log. Demo stand, poster and playable online demos.", w5_link:"See the case study and demos",
-    skills_h:"Skills",
-    k1_t:"Development", k2_t:"Tool design", k2_d:"Ergonomic interfaces, data visualisation, automation, information systems modelling.",
-    k3_t:"Security", k3_d:"Pentester learning path in progress.", k4_t:"Environment",
+    other_h:"Other work",
+    w3_t:"Solution assay method",
+    w3_d:"Measuring carbonates and hydrogencarbonates (ICP, pH and conductivity), with data processing and written protocols.",
+    w4_t:"Pentester learning path",
+    w4_d:"In progress on TryHackMe: learning to attack in order to build tools that hold up.",
+    tg_proto:"Protocols",
+    tg_data:"Data",
     path_h:"Background",
-    p1_y:"2024 – present", p1_d:"Engineering degree in Information Systems and Industrial Engineering at EPF. R&D engineer (apprenticeship) at CEA, LILA laboratory.",
-    p2_y:"2022 – 2024", p2_d:"BTS in Chemistry Professions. Chemistry technician (apprenticeship) at CEA, LMAT laboratory.",
+    p1_y:"2024 – present",
+    p1_d:"Engineering degree in Information Systems and Industrial Engineering at EPF. R&D engineer (apprenticeship) at CEA, LILA laboratory.",
+    p2_y:"2022 – 2024",
+    p2_d:"BTS in Chemistry Professions. Chemistry technician (apprenticeship) at CEA, LMAT laboratory.",
     p3_d:"Baccalauréat in Laboratory Science and Technology (physics-chemistry), with honours.",
     p4_d:"Observation internship in a multidisciplinary research laboratory.",
-    beyond_h:"Beyond code",
-    beyond_d:"As president of a 76-member aikido club and holder of the Brevet Fédéral youth specialty (French federal instructor certificate), I learned to explain things simply and to help beginners progress.",
-    beyond_link:"Read more on the home page",
     contact_h:"Contact",
     contact_p:"Need a tool, data processing or project management? Write to me to talk it through.",
-    copy:"Copy address", mailto:"Open my mail app", linkedin:"My LinkedIn profile",
-    copied:"Address copied.", copyfail:"Copying is not available here: the address is selected, copy it with Ctrl+C."
+    copy:"Copy address",
+    mailto:"Open my mail app",
+    linkedin:"My LinkedIn profile",
+    copied:"Address copied.",
+    copyfail:"Copying is not available here: the address is selected, copy it with Ctrl+C."
   }
 };
 
@@ -883,12 +1045,17 @@ $("copy").addEventListener("click", () => {
   } catch (e) { fail(); }
 });
 
+const db = $("demobox");
+db.addEventListener("toggle", () => { if (db.open) render(); });
+document.querySelectorAll('a[href="#demo"]').forEach(a => a.addEventListener("click", () => { db.open = true; }));
+if (location.hash === "#demo") db.open = true;
+
 applyLang();
 </script>
 <script>
 (function(){
 var T={fr:{toc:"Sommaire",toc_t:"Sommaire de la page",a11y:"Accessibilité",a11y_t:"Réglages d'accessibilité",top:"Haut de page",pages:"Autres pages",
- p_home:"Accueil",p_dev:"Développement",p_pm:"Gestion de projet",p_ugv:"Projet UGV-IA",size:"Taille du texte",theme:"Thème",t_auto:"Auto",t_light:"Clair",t_dark:"Sombre",
+ p_home:"Accueil",p_dev:"Développement",p_pm:"Gestion de projet",p_ugv:"Projet UGV-IA",p_rh:"Projet Rhéanova",size:"Taille du texte",theme:"Thème",t_auto:"Auto",t_light:"Clair",t_dark:"Sombre",
  contrast:"Contraste renforcé",space:"Espacement du texte élargi",motion:"Réduire les animations",on:"Activé",off:"Désactivé",reset:"Tout réinitialiser",skip:"Aller au contenu",totop:"Retour en haut",
  s_small:"A",s_mid:"A+",s_big:"A++",s_t1:"Texte normal",s_t2:"Texte agrandi",s_t3:"Texte très agrandi",
  g_profile:"Profils d'aide rapide",g_profile_n:"Ces profils règlent plusieurs options d'un coup. Vous pouvez ensuite les ajuster. Ce sont des aides générales, pas un réglage médical.",
@@ -898,7 +1065,7 @@ var T={fr:{toc:"Sommaire",toc_t:"Sommaire de la page",a11y:"Accessibilité",a11y
  g_num:"Chiffres",nums:"Expliquer les chiffres en mots",g_motor:"Gestes et attention",big:"Grandes zones cliquables",focus:"Mode concentration (masque les décors, atténue le reste)",
  brief_t:"En bref, en phrases simples",num_t:"En mots"},
  en:{toc:"Contents",toc_t:"Page contents",a11y:"Accessibility",a11y_t:"Accessibility settings",top:"Top of page",pages:"Other pages",
- p_home:"Home",p_dev:"Development",p_pm:"Project management",p_ugv:"UGV-IA project",size:"Text size",theme:"Theme",t_auto:"Auto",t_light:"Light",t_dark:"Dark",
+ p_home:"Home",p_dev:"Development",p_pm:"Project management",p_ugv:"UGV-IA project",p_rh:"Rhéanova project",size:"Text size",theme:"Theme",t_auto:"Auto",t_light:"Light",t_dark:"Dark",
  contrast:"High contrast",space:"Wider text spacing",motion:"Reduce animations",on:"On",off:"Off",reset:"Reset everything",skip:"Skip to content",totop:"Back to top",
  s_small:"A",s_mid:"A+",s_big:"A++",s_t1:"Normal text",s_t2:"Larger text",s_t3:"Much larger text",
  g_profile:"Quick help profiles",g_profile_n:"These profiles set several options at once. You can then adjust them. They are general aids, not a medical setting.",
@@ -908,17 +1075,21 @@ var T={fr:{toc:"Sommaire",toc_t:"Sommaire de la page",a11y:"Accessibilité",a11y
  g_num:"Numbers",nums:"Explain numbers in words",g_motor:"Gestures and attention",big:"Large click targets",focus:"Focus mode (hides decoration, dims the rest)",
  brief_t:"In short, in plain sentences",num_t:"In words"}};
 var PAGE=(location.pathname.split("/").pop()||"index.html").replace(".html","");
-if(["index","projet","developpement","ugv-ia"].indexOf(PAGE)<0)PAGE=document.querySelector("#demo")?"developpement":(document.querySelector("#demarche")?"projet":"index");
+if(["index","projet","developpement","ugv-ia","rheanova"].indexOf(PAGE)<0)PAGE=document.querySelector("#demo")?"developpement":(document.querySelector("#demarche")?"projet":"index");
 var BRIEF={
+ "rheanova":{fr:["Avec une équipe de six, nous avons construit un système qui gère l'électricité d'un aquarium.","S'il n'y a plus de courant, il garde d'abord en marche ce qui protège les poissons.","J'ai écrit tous les programmes : la carte électronique, l'écran de contrôle et le serveur.","Vous pouvez essayer l'écran de contrôle dans votre navigateur."],
+        en:["With a team of six, we built a system that manages the electricity of an aquarium.","If the power goes out, it first keeps running what protects the fish.","I wrote all the programs: the electronic board, the control screen and the server.","You can try the control screen in your browser."]},
  "ugv-ia":{fr:["J'ai construit seul un petit véhicule piloté par une intelligence artificielle.","Il repère des objets sur des images, sait où il se trouve et choisit son chemin.","Un humain valide toujours chaque décision.","Vous pouvez essayer trois démos dans votre navigateur."],
         en:["I built, on my own, a small vehicle driven by artificial intelligence.","It spots objects in images, knows where it is and chooses its path.","A human always validates every decision.","You can try three demos in your browser."]},
  index:{fr:["Je m'appelle Mathieu. Je suis étudiant ingénieur.","Je conçois des outils pour des équipes de recherche et je mène les projets qui les font vivre.","Je sais faire deux choses : créer des outils web et mener des projets.","Choisissez la page qui vous intéresse."],
         en:["My name is Mathieu. I am an engineering student.","I design tools for research teams and lead the projects that bring them to life.","I can do two things: build web tools and run projects.","Pick the page you are interested in."]},
- developpement:{fr:["Je crée des outils pour des personnes qui ne sont pas informaticiennes.","J'écoute d'abord leur besoin. Ensuite je construis un outil simple et sûr.","La démo montre un exemple : on retrouve les parts de trois courbes mélangées.","J'ai aussi travaillé sur un véhicule qui se conduit grâce à l'intelligence artificielle."],
-        en:["I build tools for people who are not computer specialists.","I listen to their need first. Then I build a simple and safe tool.","The demo shows an example: we find the share of three mixed curves.","I also worked on a vehicle that drives itself using artificial intelligence."]},
+ developpement:{fr:["Je crée des outils pour des personnes qui ne sont pas informaticiennes.","Voici trois projets : un véhicule piloté par IA, un outil pour des chimistes et la gestion d'énergie d'un aquarium.","Chaque projet a sa propre page, avec des démos à essayer.","J'écoute d'abord le besoin, puis je construis un outil simple et sûr."],
+        en:["I build tools for people who are not computer specialists.","Here are three projects: a vehicle driven by AI, a tool for chemists and the energy management of an aquarium.","Each project has its own page, with demos to try.","I listen to the need first, then I build a simple and safe tool."]},
  projet:{fr:["Je mène des projets du début à la fin.","D'abord, je comprends le besoin. Ensuite, je planifie le travail.","Puis je suis l'avancement avec l'équipe.","À la fin, je livre l'outil et j'aide à l'utiliser."],
         en:["I run projects from start to finish.","First, I understand the need. Then, I plan the work.","Then I follow progress with the team.","At the end, I deliver the tool and help people use it."]}};
 var HELP={
+ "rheanova":{fr:["Le serveur choisi peut gérer 25 fois plus d'aquariums que prévu.","Un peu plus d'une seconde et demie pour tout remettre en place.","Cinq séries de tests sur le serveur.","Cinq écrans dans l'interface."],
+        en:["The chosen server can handle 25 times more aquariums than planned.","A little over one and a half seconds to put everything back.","Five series of tests on the server.","Five screens in the interface."]},
  "ugv-ia":{fr:["Le système est sûr de sa réponse environ 9 fois sur 10.","L'erreur est environ 3 fois plus petite.","Huit drones se déplacent ensemble.","340 décisions ont été enregistrées et vérifiées."],
         en:["The system is sure of its answer about 9 times out of 10.","The error is about 3 times smaller.","Eight vehicles move together.","340 decisions were logged and checked."]},
  index:{fr:["L'erreur est un peu plus de 2 fois plus petite qu'avant.","Le système est sûr de sa réponse environ 9 fois sur 10.","Environ 4 fois moins de pas que l'agent au hasard.","Deux laboratoires différents, depuis 2022."],
@@ -978,7 +1149,7 @@ function sections(){var out=[];document.querySelectorAll("main > section[id]").f
 function buildToc(){
   var p=tocP[1],cur=location.pathname.split("/").pop()||"index.html";
   var items='<li><a class="tl" href="#top" data-t="top">'+tx("top")+'</a></li>'+sections().map(function(s){return '<li><a class="tl" href="#'+s.id+'" data-t="'+s.id+'">'+s.label.replace(/</g,"&lt;")+'</a></li>';}).join("");
-  var pages=[["index.html","p_home"],["developpement.html","p_dev"],["projet.html","p_pm"],["ugv-ia.html","p_ugv"]].map(function(x){var c=(cur===x[0]||(cur===""&&x[0]==="index.html"))?' aria-current="page"':'';return '<li><a class="tl" href="'+x[0]+'"'+c+'>'+tx(x[1])+'</a></li>';}).join("");
+  var pages=[["index.html","p_home"],["developpement.html","p_dev"],["projet.html","p_pm"],["ugv-ia.html","p_ugv"],["rheanova.html","p_rh"]].map(function(x){var c=(cur===x[0]||(cur===""&&x[0]==="index.html"))?' aria-current="page"':'';return '<li><a class="tl" href="'+x[0]+'"'+c+'>'+tx(x[1])+'</a></li>';}).join("");
   p.innerHTML='<h2>'+tx("toc_t")+'</h2><nav aria-label="'+tx("toc_t")+'"><ol>'+items+'</ol></nav><div class="sep"></div><p class="sub">'+tx("pages")+'</p><ul>'+pages+'</ul>';
   p.setAttribute("aria-label",tx("toc_t"));
   p.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(){close(tocP);});});
