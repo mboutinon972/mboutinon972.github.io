@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rhéanova — Tâches</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="demo.js"></script>
+  <script src="api.js"></script>
+  <style>
+    .tasks-layout { display: grid; grid-template-columns: 1fr 340px; gap: 14px; align-items: start; }
+
+    .task-list { display: flex; flex-direction: column; gap: 8px; min-height: 60px; }
+
+    .task-tile {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      transition: opacity .2s, transform .2s, border-color .2s;
+    }
+    .task-tile.urgent { border-color: var(--red-border); background: var(--red-dim); }
+    .task-tile.done   { opacity: .5; }
+    .task-tile.removing { opacity: 0; transform: translateX(14px); }
+
+    .task-check {
+      width: 17px; height: 17px; flex-shrink: 0; margin-top: 1px;
+      border: 1.5px solid var(--border-mid); border-radius: 2px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; background: white; transition: background .15s, border-color .15s;
+    }
+    .task-check:hover   { border-color: var(--green); }
+    .task-check.checked { background: var(--green); border-color: var(--green); }
+    .task-check svg { width: 10px; height: 10px; }
+
+    .task-body { flex: 1; min-width: 0; }
+    .task-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .task-tile.done .task-name { text-decoration: line-through; color: var(--text-muted); }
+    .task-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 10px; color: var(--text-muted); flex-wrap: wrap; }
+
+    .task-delete {
+      width: 24px; height: 24px; flex-shrink: 0; align-self: center;
+      display: flex; align-items: center; justify-content: center;
+      border: none; background: transparent; cursor: pointer;
+      color: var(--text-muted); border-radius: 2px; transition: color .15s, background .15s;
+    }
+    .task-delete:hover { color: var(--red); background: var(--red-dim); }
+
+    /* Formulaire */
+    .form-card {
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px;
+      position: sticky; top: 72px;
+    }
+    .form-card::before { content:''; position:absolute; top:-1px; left:-1px; width:12px; height:12px; border-top:2.5px solid var(--green); border-left:2.5px solid var(--green); }
+    .form-card::after  { content:''; position:absolute; bottom:-1px; right:-1px; width:12px; height:12px; border-bottom:2.5px solid var(--cyan); border-right:2.5px solid var(--cyan); }
+    .form-corner-tr { position:absolute; top:-1px; right:-1px; width:12px; height:12px; border-top:2.5px solid var(--cyan); border-right:2.5px solid var(--cyan); }
+    .form-corner-bl { position:absolute; bottom:-1px; left:-1px; width:12px; height:12px; border-bottom:2.5px solid var(--green); border-left:2.5px solid var(--green); }
+
+    .form-field { margin-bottom: 12px; }
+    .form-label {
+      font-family: var(--font-title); font-size: 10px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 5px; display: block;
+    }
+    .form-input {
+      width: 100%; padding: 8px 10px;
+      border: 1px solid var(--border); background: var(--bg-secondary);
+      border-radius: var(--radius);
+      font-family: var(--font-body); font-size: 13px; color: var(--text-primary);
+      outline: none; transition: border-color .15s;
+    }
+    .form-input:focus { border-color: var(--green-border); }
+    .form-input.error { border-color: var(--red-border); }
+    select.form-input { cursor: pointer; }
+
+    .btn-submit {
+      width: 100%; padding: 9px;
+      background: var(--green-dim); color: var(--green);
+      border: 1.5px solid var(--green-border); border-radius: var(--radius);
+      font-family: var(--font-title); font-size: 11px; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+      cursor: pointer; transition: background .15s, color .15s;
+    }
+    .btn-submit:hover:not(:disabled) { background: var(--green); color: white; }
+    .btn-submit:disabled { opacity: .5; cursor: default; }
+
+    /* Onglets todo/done */
+    .list-tabs { display: flex; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .list-tab {
+      padding: 7px 16px; font-family: var(--font-title); font-size: 11px; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted);
+      cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+      transition: color .15s;
+    }
+    .list-tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+    .count-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 6px; height: 18px; border-radius: 9px; min-width: 18px;
+      font-family: var(--font-title); font-size: 10px; font-weight: 700; margin-left: 5px;
+      background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border);
+    }
+    .count-badge.red { background: var(--red-dim); color: var(--red); border-color: var(--red-border); }
+
+    .empty-state { padding: 32px 0; text-align: center; color: var(--text-muted); font-size: 12px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: var(--text-primary); color: white;
+      padding: 8px 20px; border-radius: var(--radius);
+      font-family: var(--font-title); font-size: 12px; font-weight: 500; letter-spacing: .04em;
+      opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    Aquarium Récifal
+  </div>
+  <div><div class="topbar-sub">Volume : 200L</div></div>
+  <span class="topbar-badge">Mode Auto</span>
+  <div class="topbar-right">
+    <span class="topbar-time" id="clock">--:--</span>
+    <div class="batt-widget">
+      <div class="batt-bar" style="position:relative;">
+        <div style="position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:3px;height:6px;background:var(--green);border-radius:0 1px 1px 0;"></div>
+      </div>
+      68%
+    </div>
+    <div class="icon-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <a href="index.html"       class="tab">Tableau de bord</a>
+  <a href="energie-modules.html" class="tab">Énergie &amp; Modules</a>
+  <a 
+  <a href="historique.html"  class="tab">Historique</a>
+  <a href="automations.html" class="tab">Automations</a>
+  <a href="taches.html"      class="tab active">Tâches</a>
+</nav>
+
+<main class="page">
+  <div class="tasks-layout">
+
+    <!-- LISTE -->
+    <div class="card" style="position:relative;">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+        </svg>
+        <span class="accent">Tâches</span>
+        <span class="count-badge" id="todo-count">0</span>
+        <span class="count-badge red" id="urgent-count"></span>
+      </div>
+
+      <div class="list-tabs">
+        <div class="list-tab active" data-tab="todo">À faire</div>
+        <div class="list-tab" data-tab="done">Complétées</div>
+      </div>
+
+      <div class="task-list" id="task-list"></div>
+    </div>
+
+    <!-- FORMULAIRE -->
+    <div class="form-card" style="position:relative;">
+      <div class="form-corner-tr"></div>
+      <div class="form-corner-bl"></div>
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span class="accent">Nouvelle tâche</span>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="f-name">Description</label>
+        <input id="f-name" class="form-input" type="text" placeholder="Ex : Changer l'eau 30%…" maxlength="80" autocomplete="off"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="f-date">Date d'échéance</label>
+        <input id="f-date" class="form-input" type="date"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="f-priority">Priorité</label>
+        <select id="f-priority" class="form-input">
+          <option value="normal">Normal</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </div>
+      <button class="btn-submit" id="btn-add">+ Ajouter la tâche</button>
+    </div>
+
+  </div>
+</main>
+
+<footer class="action-bar">
+  <button class="btn-action">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
+    </svg>
+    Démarrer maintenance
+  </button>
+  <button class="btn-action">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="4" width="18" height="18" rx="2"/>
+      <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+      <line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    Programmer routine
+  </button>
+  <button class="btn-action">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="8" x2="12" y2="12"/>
+      <line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    Calibrer capteurs
+  </button>
+  <button class="btn-action danger">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="8" x2="12" y2="12"/>
+    </svg>
+    Coupure d'urgence
+  </button>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// API déléguée à api.js
+const PAGE_API = {
+  getAll: ()     => RhéanovaAPI.getTasks(),
+  add:    (task) => RhéanovaAPI.addTask(task),
+  toggle: (id)   => RhéanovaAPI.toggleTask(id),
+  delete: (id)   => RhéanovaAPI.deleteTask(id),
+};
+
+function _defaultTasks() {
+  const today = new Date().toISOString().slice(0, 10);
+  return [
+    { id:'1', name:"Changement d'eau 30%",     date:'2026-03-19', priority:'normal', done:false, createdAt:'', doneAt:null },
+    { id:'2', name:'Nettoyer filtre externe',   date:'2026-03-22', priority:'normal', done:false, createdAt:'', doneAt:null },
+    { id:'3', name:'Calibrer sonde pH',         date:today,        priority:'urgent', done:false, createdAt:'', doneAt:null },
+    { id:'4', name:'Tailler plantes aquatiques',date:'2026-03-25', priority:'normal', done:false, createdAt:'', doneAt:null },
+    { id:'5', name:'Tester NO₂',                date:'2026-03-20', priority:'normal', done:true,  createdAt:'', doneAt:'2026-03-20T10:00:00Z' },
+    { id:'6', name:'Calibration capteur O₂',   date:'2026-03-17', priority:'normal', done:true,  createdAt:'', doneAt:'2026-03-17T09:00:00Z' },
+  ];
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let tasks    = [];
+let activeTab = 'todo';
+
+// ─── UTILITAIRES ─────────────────────────────────────────────────────────────
+function fmtDate(iso) {
+  if (!iso) return '';
+  const today = new Date().toISOString().slice(0, 10);
+  if (iso === today) return "Aujourd'hui";
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  if (iso === yesterday) return 'Hier';
+  return new Date(iso).toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' });
+}
+function isOverdue(iso) {
+  return !!iso && iso < new Date().toISOString().slice(0, 10);
+}
+function showToast(msg, duration = 2200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ─── RENDU ────────────────────────────────────────────────────────────────────
+function render() {
+  const list        = document.getElementById('task-list');
+  const todoCount   = tasks.filter(t => !t.done).length;
+  const urgentCount = tasks.filter(t => !t.done && t.priority === 'urgent').length;
+  const filtered    = tasks.filter(t => activeTab === 'todo' ? !t.done : t.done);
+
+  // Compteurs header
+  document.getElementById('todo-count').textContent = todoCount;
+  const ub = document.getElementById('urgent-count');
+  if (urgentCount > 0) {
+    ub.textContent = urgentCount + ' urgent' + (urgentCount > 1 ? 's' : '');
+    ub.style.display = 'inline-flex';
+  } else {
+    ub.style.display = 'none';
+  }
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state">${activeTab === 'todo' ? 'Aucune tâche en attente 👌' : 'Aucune tâche complétée'}</div>`;
+    return;
+  }
+
+  // Tri : urgent → en retard → par date
+  const sorted = [...filtered].sort((a, b) => {
+    if (!a.done && !b.done) {
+      if (a.priority === 'urgent' && b.priority !== 'urgent') return -1;
+      if (b.priority === 'urgent' && a.priority !== 'urgent') return  1;
+    }
+    return (a.date || '9999') < (b.date || '9999') ? -1 : 1;
+  });
+
+  list.innerHTML = sorted.map(t => {
+    const overdue = !t.done && isOverdue(t.date);
+    const urgent  = !t.done && t.priority === 'urgent';
+    const cls     = ['task-tile', t.done ? 'done' : '', urgent ? 'urgent' : ''].filter(Boolean).join(' ');
+
+    return `
+    <div class="${cls}" data-id="${t.id}">
+      <div class="task-check ${t.done ? 'checked' : ''}" data-action="toggle" data-id="${t.id}">
+        ${t.done
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`
+          : ''}
+      </div>
+      <div class="task-body">
+        <div class="task-name">${esc(t.name)}</div>
+        <div class="task-meta">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span ${overdue ? 'style="color:var(--red);font-weight:500;"' : ''}>${fmtDate(t.date)}</span>
+          ${urgent  ? `<span class="badge badge-red">Urgent</span>` : ''}
+          ${overdue ? `<span class="badge badge-red">En retard</span>` : ''}
+          ${t.done && t.doneAt ? `<span>Fait le ${fmtDate(t.doneAt.slice(0,10))}</span>` : ''}
+        </div>
+      </div>
+      <button class="task-delete" data-action="delete" data-id="${t.id}" title="Supprimer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14H6L5 6"/>
+          <path d="M10 11v6M14 11v6M9 6V4h6v2"/>
+        </svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── DÉLÉGATION D'ÉVÉNEMENTS ──────────────────────────────────────────────────
+document.getElementById('task-list').addEventListener('click', async e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const { action, id } = el.dataset;
+
+  if (action === 'toggle') {
+    // Feedback immédiat
+    const tile = document.querySelector(`.task-tile[data-id="${id}"]`);
+    if (tile) tile.style.opacity = '0.4';
+    try {
+      const updated = await PAGE_API.toggle(id);
+      const t = tasks.find(t => t.id === id);
+      if (t) Object.assign(t, { done: updated.done, doneAt: updated.doneAt });
+      render();
+      showToast(updated.done ? '✓ Tâche complétée' : '↩ Tâche réouverte');
+    } catch {
+      showToast('Erreur — réessaie');
+      render();
+    }
+  }
+
+  if (action === 'delete') {
+    const tile = document.querySelector(`.task-tile[data-id="${id}"]`);
+    if (tile) tile.classList.add('removing');
+    setTimeout(async () => {
+      await PAGE_API.remove(id);
+      tasks = tasks.filter(t => t.id !== id);
+      render();
+      showToast('Tâche supprimée');
+    }, 260);
+  }
+});
+
+// ─── ONGLETS ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.list-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.list-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeTab = tab.dataset.tab;
+    render();
+  });
+});
+
+// ─── FORMULAIRE ───────────────────────────────────────────────────────────────
+document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
+
+async function submitTask() {
+  const nameEl = document.getElementById('f-name');
+  const name   = nameEl.value.trim();
+  if (!name) {
+    nameEl.classList.add('error');
+    nameEl.focus();
+    setTimeout(() => nameEl.classList.remove('error'), 1600);
+    return;
+  }
+
+  const btn = document.getElementById('btn-add');
+  btn.textContent = 'Enregistrement…';
+  btn.disabled = true;
+
+  try {
+    const created = await PAGE_API.add({
+      name,
+      date:     document.getElementById('f-date').value,
+      priority: document.getElementById('f-priority').value,
+      done:     false,
+      doneAt:   null,
+    });
+    tasks.push(created);
+
+    nameEl.value = '';
+    document.getElementById('f-priority').value = 'normal';
+    document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
+
+    // Forcer l'onglet "À faire"
+    document.querySelectorAll('.list-tab').forEach(t => t.classList.remove('active'));
+    document.querySelector('[data-tab="todo"]').classList.add('active');
+    activeTab = 'todo';
+
+    render();
+    showToast('Tâche ajoutée');
+    nameEl.focus();
+  } catch {
+    showToast('Erreur — réessaie');
+  } finally {
+    btn.textContent = '+ Ajouter la tâche';
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('btn-add').addEventListener('click', submitTask);
+document.getElementById('f-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitTask();
+});
+
+// ─── HORLOGE ─────────────────────────────────────────────────────────────────
+function updateClock() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    n.getHours().toString().padStart(2,'0') + ':' + n.getMinutes().toString().padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+(async () => {
+  tasks = await PAGE_API.getAll();
+  render();
+})();
+</script>
+</body>
+</html>

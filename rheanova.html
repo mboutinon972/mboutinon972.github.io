@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rhéanova · Mathieu Boutinon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&display=swap&text=%E4%B8%80%E4%B8%89%E4%BA%8C%E5%8F%96%E5%90%88%E5%9B%9B%E5%B1%85%E6%8A%80%E6%AE%B5%E6%B0%97%E7%A4%BC%E9%81%93">
+<style>
+/* Layout: texte aligné à gauche, démo spectrale comme pièce centrale, sections sobres séparées par des filets. */
+:root{
+  --bg:#F3F7F7; --surface:#FFFFFF; --fg:#0E1A22; --muted:#46565F; --line:#D3DDE1;
+  --accent:#0A6F68; --accent-fg:#FFFFFF; --accent-soft:#DDF0EE;
+  --c1:#0A6F68; --c2:#B05F00; --c3:#B83A0A;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1318; --surface:#111C23; --fg:#E6EEF1; --muted:#9DB0BA; --line:#22343E;
+    --accent:#46C9BC; --accent-fg:#04211E; --accent-soft:#12302F;
+    --c1:#46C9BC; --c2:#F0B04A; --c3:#FF8F6B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1318; --surface:#111C23; --fg:#E6EEF1; --muted:#9DB0BA; --line:#22343E;
+  --accent:#46C9BC; --accent-fg:#04211E; --accent-soft:#12302F;
+  --c1:#46C9BC; --c2:#F0B04A; --c3:#FF8F6B; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.6;padding-inline:clamp(16px,4vw,48px);padding-block:0 48px}
+.wrap{max-width:1120px;margin-inline:auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.01em}
+h3{font-size:1.15rem}
+p{margin:0}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.label{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;padding-block:20px}
+.brand{font-family:var(--font-display);font-weight:700;font-size:1.15rem;color:var(--fg);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+nav a{color:var(--muted);text-decoration:none;font-size:.95rem;padding-block:4px}
+nav a:hover{color:var(--fg)}
+.lang{display:flex;gap:4px;margin-left:8px}
+.lang button{font:inherit;font-family:var(--font-mono);font-size:.8rem;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+
+.hero{padding-block:48px 56px;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
+.hero h1{font-size:clamp(2.3rem,6.4vw,4.4rem);letter-spacing:-.025em;max-width:16ch}
+.lead{font-size:clamp(1.05rem,2vw,1.25rem);max-width:56ch;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;background:var(--accent-soft);color:var(--fg);padding:6px 12px;border-radius:999px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{font:inherit;font-weight:500;padding:10px 18px;border-radius:6px;border:1px solid var(--accent);text-decoration:none;cursor:pointer;display:inline-block}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.ghost{background:transparent;color:var(--accent)}
+
+section{border-top:1px solid var(--line);padding-block:48px;display:flex;flex-direction:column;gap:28px}
+.intro{max-width:62ch;color:var(--muted)}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
+.step{border-top:2px solid var(--fg);padding-top:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.step .mono{color:var(--muted);font-size:.85rem}
+
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.demo{grid-template-columns:minmax(0,1fr)}}
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;min-width:0}
+.chartbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted);padding:8px 4px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.panel{display:flex;flex-direction:column;gap:18px;min-width:0}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--muted);font-size:.8rem}
+.note{font-size:.88rem;color:var(--muted);max-width:60ch}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card p{color:var(--muted);font-size:.96rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tags span{font-family:var(--font-mono);font-size:.74rem;border:1px solid var(--line);border-radius:4px;padding:1px 7px;color:var(--muted)}
+
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.skills div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.skills p{color:var(--muted)}
+
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.timeline li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding-block:14px;border-bottom:1px solid var(--line)}
+.timeline .mono{color:var(--muted);font-size:.9rem}
+@media (max-width:520px){.timeline li{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+.contact{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.mail{font-family:var(--font-mono);font-size:1.1rem;word-break:break-all;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px;user-select:all}
+.status{min-height:1.4em;color:var(--muted);font-size:.9rem}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Signature : trois bandes spectrales (teal, ambre, vermillon) reprises partout */
+.bandline{height:4px;width:96px;border-radius:2px;background:linear-gradient(90deg,var(--c1) 0 33.3%,var(--c2) 33.3% 66.6%,var(--c3) 66.6%)}
+.hero2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:48px 56px}
+@media (max-width:900px){.hero2{grid-template-columns:minmax(0,1fr)}}
+.hero2 .txt{display:flex;flex-direction:column;gap:22px;align-items:flex-start;min-width:0}
+.hero2 h1{font-size:clamp(2.4rem,6vw,4.2rem);letter-spacing:-.03em}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption,.figcap{font-size:.85rem;color:var(--muted);padding:10px 4px 0}
+.fig text,svg text{font-family:var(--font-body)}
+.t-muted{fill:var(--muted)}.t-fg{fill:var(--fg)}.t-mono{font-family:var(--font-mono)}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;border-block:1px solid var(--line);padding-block:0}
+.proof div{padding:22px 20px 22px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.proof .num{font-family:var(--font-display);font-weight:700;font-size:clamp(2rem,4.6vw,3rem);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.proof .n1{color:var(--c1)}.proof .n2{color:var(--c2)}.proof .n3{color:var(--c3)}
+.proof small{color:var(--muted);font-size:.9rem;line-height:1.4}
+section.proofsec{padding-block:0;border-top:none}
+.path.dev{border-top:4px solid var(--c1)}.path.pm{border-top:4px solid var(--c2)}
+.path .mini{margin-block:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.out{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.step .out{margin-top:6px}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted);padding:8px 4px 0}
+.legend2 span{display:inline-flex;align-items:center;gap:6px}
+@media (prefers-reduced-motion:no-preference){
+ .draw path.band{stroke-dasharray:900;stroke-dashoffset:900;animation:dr 1.6s ease-out forwards}
+ .draw path.b2{animation-delay:.25s}.draw path.b3{animation-delay:.5s}.draw path.sum{animation-delay:.8s}
+ @keyframes dr{to{stroke-dashoffset:0}}
+}
+
+/* ===== Identité : feuille de mesure d'ingénieur (papier millimétré, encre marine, trois bandes) ===== */
+:root{
+  --bg:#F2F5FB; --surface:#FFFFFF; --fg:#0E1B3D; --muted:#44506E; --line:#C5CDE0; --grid:rgba(35,56,216,.075);
+  --accent:#1B3A8C; --accent-fg:#FFFFFF; --accent-soft:#E1E6FB;
+  --c1:#1B3A8C; --c2:#E5490B; --c3:#4B5FE0;
+  --font-display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --font-body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-mono:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1230; --surface:#101C48; --fg:#E8EDFF; --muted:#AAB6DD; --line:#2B3B7A; --grid:rgba(142,162,255,.09);
+  --accent:#8EA2FF; --accent-fg:#0A1230; --accent-soft:#17265E; --c1:#8EA2FF; --c2:#FF8A4C; --c3:#A9B5FF;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1230; --surface:#101C48; --fg:#E8EDFF; --muted:#AAB6DD; --line:#2B3B7A; --grid:rgba(142,162,255,.09);
+  --accent:#8EA2FF; --accent-fg:#0A1230; --accent-soft:#17265E; --c1:#8EA2FF; --c2:#FF8A4C; --c3:#A9B5FF;color-scheme:dark}
+body{font-family:var(--font-body);font-size:1.0625rem;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
+h1,h2,h3{font-family:var(--font-display);font-weight:800;text-transform:uppercase;letter-spacing:.005em;line-height:.95}
+h1{font-size:clamp(3.4rem,11vw,9rem);letter-spacing:-.005em}
+h2{font-size:clamp(2rem,4.4vw,3.2rem)}
+h3{font-size:1.45rem;line-height:1.05}
+.lead{font-size:clamp(1.15rem,2.2vw,1.45rem);line-height:1.5;color:var(--fg);max-width:34em}
+.label{font-family:var(--font-body);font-size:1rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--fg)}
+.mono{font-variant-numeric:tabular-nums}
+/* en-tête */
+header.top{border-bottom:3px solid var(--fg)}
+.brand{display:inline-flex;align-items:center;gap:12px;font-family:var(--font-display);font-weight:800;font-size:1.5rem;text-transform:uppercase;letter-spacing:.02em}
+.brand::before{content:"";width:22px;height:22px;background:linear-gradient(var(--c1) 0 30%,transparent 30% 35%,var(--c2) 35% 65%,transparent 65% 70%,var(--c3) 70%);display:inline-block}
+nav a{font-weight:600;color:var(--fg);text-decoration:none;border-bottom:2px solid transparent}
+nav a:hover{border-bottom-color:var(--c2)}
+.lang button,.dockbtn,.seg button,.tog,.btn,.panel2,.chartbox,.card,.fig,.chip,.mail,.brief,.path,.totop{border-radius:0}
+.lang button{color:var(--fg);border:2px solid var(--fg);font-family:var(--font-body);font-weight:700}
+.lang button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn{border:2px solid var(--fg);font-weight:700;color:var(--fg)}
+.btn.primary{background:var(--fg);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--fg)}
+.btn:hover{background:var(--c2);border-color:var(--c2);color:#fff}
+.chip{background:transparent;border:2px solid var(--fg);padding:6px 14px;font-weight:600}
+.chip i{border-radius:0;background:var(--c2)}
+.bandline{height:10px;width:132px;border-radius:0}
+/* sections : titre à gauche, contenu à droite */
+section{border-top:3px solid var(--fg);padding-block:44px 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media (min-width:980px){
+  section{grid-template-columns:minmax(190px,.26fr) minmax(0,1fr);column-gap:48px}
+  section>h2,section>p.label{grid-column:1}
+  section>*:not(h2):not(p.label){grid-column:2}
+  section>p.label{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(2rem,3vw,2.6rem);line-height:.95}
+}
+section.proofsec{border-top:3px solid var(--fg);padding-block:44px 64px}
+body header.top{border-bottom:3px solid var(--fg)}
+.intro{color:var(--muted);max-width:56ch}
+/* fiches */
+.card{background:var(--surface);border:2px solid var(--fg);padding:22px}
+.card h3{padding-bottom:10px;border-bottom:2px solid var(--c2);margin-bottom:2px}
+.cards{gap:18px}
+.tags span{border:none;border-radius:0;background:var(--accent-soft);color:var(--fg);font-family:var(--font-body);font-weight:600;font-size:.82rem;padding:2px 9px}
+.steps{gap:0;border:2px solid var(--fg);background:var(--surface)}
+.steps{gap:2px;background:var(--fg)}
+.step{border-top:none;padding:20px;background:var(--surface)}
+.steps:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.steps:has(>:nth-child(4)){grid-template-columns:minmax(0,1fr)}}
+.step .mono{font-family:var(--font-display);font-weight:800;font-size:2.4rem;line-height:1;color:var(--c2)}
+.out{font-family:var(--font-body);font-size:.85rem;border-top:2px solid var(--line)}
+.skills{gap:0;border-top:2px solid var(--fg)}
+.skills>div{padding:16px 20px 16px 0;border-bottom:2px solid var(--line)}
+.timeline li{grid-template-columns:150px minmax(0,1fr);border-bottom:2px solid var(--line)}
+.timeline .mono{font-family:var(--font-display);font-weight:800;font-size:1.35rem;color:var(--fg)}
+.chartbox,.fig{background:var(--surface);border:2px solid var(--fg);padding:14px}
+.legend,.legend2{color:var(--fg)}
+table{font-size:.95rem}th,td{border-bottom:2px solid var(--line)}
+th{color:var(--fg);font-weight:700}
+.mail{background:var(--surface);border:2px solid var(--fg);font-family:var(--font-display);font-weight:800;font-size:clamp(1.05rem,5vw,2.4rem);letter-spacing:.01em;padding:12px 18px}
+footer{border-top:3px solid var(--fg);color:var(--fg)}
+/* chiffres */
+.proof{border-block:none;gap:16px 24px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.proof div{padding:6px 24px 6px 0}
+.proof .num{font-family:var(--font-display);font-weight:800;font-size:clamp(2.8rem,5vw,4.2rem);line-height:.9;color:var(--fg);letter-spacing:0;white-space:nowrap}
+.proof .n1,.proof .n2,.proof .n3{color:var(--fg)}
+.proof div:first-child .num{color:var(--c2)}
+.proof small{color:var(--muted);font-size:.95rem}
+/* accueil */
+.hubtop{padding-block:44px 28px;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
+.hubtop h1{max-width:9ch}
+.sheet{margin:0;background:var(--surface);border:2px solid var(--fg);display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,310px);grid-template-areas:"chart block" "cap block"}
+.sheet .chartwrap{grid-area:chart;padding:14px 14px 0;min-width:0}
+.sheet .chartwrap{overflow-x:auto}
+.sheet svg{display:block;width:100%;min-width:620px;height:auto}
+.sheet figcaption{grid-area:cap;padding:14px 18px;font-size:.95rem;color:var(--muted);align-self:end;border-top:2px solid var(--fg)}
+.block{grid-area:block;border-left:2px solid var(--fg);margin:0;font-size:.92rem;display:flex;flex-direction:column;justify-content:flex-end}
+.block dl{display:grid;grid-template-columns:auto 1fr;grid-auto-rows:1fr;margin:0;flex:1}
+.block dt,.block dd{margin:0;padding:6px 10px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.block dt{font-weight:700;border-right:1px solid var(--line)}
+.block dl>*:nth-last-child(-n+2){border-bottom:none}
+@media (max-width:860px){.sheet{grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "cap" "block"}.block{border-left:none;border-top:2px solid var(--fg)}}
+.paths{gap:0;border:2px solid var(--fg);align-items:stretch}
+.path{border:none;border-radius:0;padding:32px;min-height:280px;gap:16px}
+.path.dev{background:var(--c1);color:var(--accent-fg);border-top:none}
+.path.pm{background:var(--c2);color:#14100C;border-top:none}
+html:root[data-theme="dark"] .path.pm,html:not([data-theme="light"]) .path.pm{color:#14100C}
+.path h2{font-size:clamp(1.7rem,3vw,2.7rem);overflow-wrap:anywhere}
+.path p{color:inherit;max-width:30em}
+.path .tags span{background:transparent;border:2px solid currentColor;color:inherit}
+.path .go{border-top:2px solid currentColor;padding-top:12px;color:inherit;font-weight:700;margin-top:auto}
+.path:hover{filter:brightness(1.07);border-color:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .path.dev{color:#0A1230}}
+/* lisibilité : désactiver le décor quand une aide est active */
+html:root[data-tint] body,html:root[data-contrast] body,html:root[data-calm] body,html:root[data-focus] body,html:root[data-font] body,html:root[data-space] body{background-image:none}
+html:root[data-font] h1,html:root[data-font] h2,html:root[data-font] h3,html:root[data-calm] h1,html:root[data-calm] h2,html:root[data-calm] h3,html:root[data-space] h1,html:root[data-space] h2,html:root[data-space] h3,html:root[data-big] .brand,html:root[data-font] .brand{text-transform:none;letter-spacing:0;line-height:1.1}
+html:root[data-font] .proof .num,html:root[data-calm] .proof .num{line-height:1.1}
+header.top .panel2{border:2px solid var(--fg);border-radius:0;box-shadow:none}
+header.top .dockbtn{border:2px solid var(--fg);border-radius:0;font-weight:600}
+header.top .panel2 .seg button,header.top .panel2 .tog{border:2px solid var(--fg);border-radius:0;font-weight:600}
+body .totop{border-radius:0}
+header.top .panel2 a.tl{border-radius:0}
+.panel2 h2{font-size:1.4rem}
+@media (min-width:980px){.proof{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section{grid-template-columns:minmax(220px,.3fr) minmax(0,1fr)}
+  section>h2,section>p.label{font-size:clamp(1.7rem,2.4vw,2.3rem);overflow-wrap:anywhere;hyphens:auto;min-width:0}}
+section>h2,section>p.label{min-width:0}
+.cards:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.cards:has(>:nth-child(4)){grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Touches japonaises : sceau (hanko) d'approbation, ensō, kanji ===== */
+:root{--font-jp:"Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP","Noto Serif JP",serif;--shu:#C8200E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shu:#FF6B4A}}
+:root[data-theme="dark"]{--shu:#FF6B4A}
+[lang="ja"]{font-family:var(--font-jp)}
+.chartwrap{position:relative}
+.hanko{position:absolute;top:14px;right:18px;width:76px;height:76px;border:4px solid var(--shu);color:var(--shu);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-jp);font-weight:800;font-size:2.15rem;line-height:1;transform:rotate(-5deg);mix-blend-mode:multiply;background:transparent;pointer-events:none;box-shadow:inset 0 0 0 2px transparent}
+.hanko span{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hanko{mix-blend-mode:normal}}
+:root[data-theme="dark"] .hanko{mix-blend-mode:normal}
+@media (prefers-reduced-motion:no-preference){.hanko{animation:stamp .5s cubic-bezier(.2,.9,.3,1.2) .9s backwards}@keyframes stamp{from{transform:rotate(-12deg) scale(1.7);opacity:0}to{transform:rotate(-5deg) scale(1);opacity:1}}}
+html:root[data-focus] .hanko{display:none}
+@media (max-width:860px){.hanko{width:60px;height:60px;font-size:1.7rem;border-width:3px}}
+.dojo{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:32px;align-items:center}
+@media (max-width:760px){.dojo{grid-template-columns:minmax(0,1fr)}.dojo .enso{max-width:180px}}
+.dojo p{max-width:56ch}
+.dojo dl{display:grid;grid-template-columns:auto 1fr;margin:20px 0 0;border-top:2px solid var(--fg)}
+.dojo dt,.dojo dd{margin:0;padding:8px 14px 8px 0;border-bottom:2px solid var(--line)}
+.dojo dt{font-weight:700;padding-right:24px}
+.enso{width:100%;height:auto;color:var(--fg)}
+.enso .kanji{font-family:var(--font-jp);font-weight:800;fill:var(--shu)}
+.rei{font-family:var(--font-jp);font-weight:800;color:var(--shu);margin-right:8px;font-size:1.2rem}
+
+/* ===== Japon : kamon, sashiko, chiffres kanji, sceaux de profil, trait de pinceau ===== */
+.brand::before{display:none}
+.kamon{width:34px;height:34px;flex:none;color:var(--fg)}
+.kamon .r{fill:none;stroke:currentColor;stroke-width:3}
+.kamon .a{fill:var(--c1)}.kamon .b{fill:var(--c2)}.kamon .c{fill:var(--c3)}
+.hubtop,.hero,footer{position:relative;isolation:isolate;--stitch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 14H28M14 0V28' stroke='%232338D8' stroke-opacity='.28' stroke-width='1.4' stroke-dasharray='5 4' fill='none'/%3E%3C/svg%3E")}
+.hubtop::before,.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--stitch);background-position:-1px -1px;-webkit-mask-image:linear-gradient(#000 35%,transparent 100%);mask-image:linear-gradient(#000 35%,transparent 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hubtop,:root:not([data-theme="light"]) .hero,:root:not([data-theme="light"]) footer{--stitch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 14H28M14 0V28' stroke='%238EA2FF' stroke-opacity='.28' stroke-width='1.4' stroke-dasharray='5 4' fill='none'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"] .hubtop,:root[data-theme="dark"] .hero,:root[data-theme="dark"] footer{--stitch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 14H28M14 0V28' stroke='%238EA2FF' stroke-opacity='.28' stroke-width='1.4' stroke-dasharray='5 4' fill='none'/%3E%3C/svg%3E")}
+.hubtop,.hero{padding-inline:clamp(12px,2vw,24px);margin-inline:calc(-1*clamp(12px,2vw,24px))}
+.step .mono [lang="ja"]{font-size:2.6rem;font-weight:800;line-height:1;display:inline-block}
+.path{position:relative}
+.seal2{flex-direction:column;font-size:1.05rem;gap:0;overflow:hidden}
+.seal2 span{display:block;line-height:1.05}
+.seal{position:absolute;bottom:12px;right:20px;width:50px;height:50px;border:3px solid currentColor;display:flex;align-items:center;justify-content:center;font-family:var(--font-jp);font-weight:800;font-size:1.9rem;line-height:1;transform:rotate(4deg);opacity:.9;pointer-events:none}
+.path .go{padding-right:72px;min-height:44px}
+section>h2::after{content:"";display:block;width:84px;height:12px;margin-top:10px;background:var(--c2);-webkit-mask:var(--brush) no-repeat center/100% 100%;mask:var(--brush) no-repeat center/100% 100%;--brush:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 12' preserveAspectRatio='none'%3E%3Cpath d='M1 8 C14 3 30 9 46 5 C60 2 72 6 83 4 C75 8 62 8 48 9 C32 11 14 10 1 8Z'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:no-preference){section>h2::after{transform-origin:left;animation:brush .7s ease-out .1s backwards}@keyframes brush{from{transform:scaleX(0)}}}
+html:root[data-focus] section>h2::after,html:root[data-calm] section>h2::after,html:root[data-simple] section>h2::after,html:root[data-tint] .hubtop::before,html:root[data-tint] .hero::before,html:root[data-contrast="high"] .hubtop::before,html:root[data-contrast="high"] .hero::before,html:root[data-font] .hubtop::before,html:root[data-font] .hero::before,html:root[data-calm] .hubtop::before,html:root[data-calm] .hero::before,html:root[data-focus] .hubtop::before,html:root[data-focus] .hero::before,html:root[data-simple] .hubtop::before,html:root[data-simple] .hero::before{display:none}
+html:root[data-focus] .seal{display:none}
+footer{padding-bottom:84px}
+footer::before{content:"";position:absolute;inset:0 calc(-1*clamp(12px,2vw,24px));z-index:-1;pointer-events:none;background-image:var(--stitch);background-position:left bottom;-webkit-mask-image:linear-gradient(transparent 0,#000 100%);mask-image:linear-gradient(transparent 0,#000 100%)}
+html:root[data-tint] footer::before,html:root[data-contrast="high"] footer::before,html:root[data-font] footer::before,html:root[data-calm] footer::before,html:root[data-focus] footer::before,html:root[data-simple] footer::before{display:none}
+@media print{footer::before{display:none}}
+
+/* iteration 1 */
+.hubtop h1{max-width:none;font-size:clamp(3rem,8.2vw,6.2rem)}
+.hubtop .lead{font-size:clamp(1.3rem,2.5vw,1.85rem);font-weight:600;line-height:1.28;max-width:46ch;color:var(--fg)}
+.sheet svg.narrow{display:none}
+@media (max-width:700px){.sheet svg.wide{display:none}.sheet svg.narrow{display:block;min-width:0}.sheet .chartwrap{overflow-x:visible}}
+.enso.will path{opacity:0}.enso.will.go path{opacity:1}
+.proofsec .proof{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media (max-width:760px){.proofsec .proof{grid-template-columns:1fr 1fr}.proofsec .proof div:nth-child(3):last-child{grid-column:1/-1}}
+#profils{margin-top:8px}
+@media (max-width:760px){section{padding-block:30px 40px;gap:20px}}
+.btn.primary.li{background:var(--fg);color:var(--bg)}
+@media print{.hubtop::before,.hero::before{display:none}section>h2::after{display:none}}
+
+/* ===== Japon, touches dosées : vagues, washi, nuit d'encre, ensō animé ===== */
+:root{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24' fill='none' stroke='%232338D8' stroke-opacity='.45' stroke-width='1.2'%3E%3Cg%3E%3Ccircle cx='0' cy='12' r='20'/%3E%3Ccircle cx='0' cy='12' r='14'/%3E%3Ccircle cx='0' cy='12' r='8'/%3E%3Ccircle cx='48' cy='12' r='20'/%3E%3Ccircle cx='48' cy='12' r='14'/%3E%3Ccircle cx='48' cy='12' r='8'/%3E%3Ccircle cx='24' cy='24' r='20'/%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3C/g%3E%3C/svg%3E");--washi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .38 -.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24' fill='none' stroke='%238EA2FF' stroke-opacity='.4' stroke-width='1.2'%3E%3Cg%3E%3Ccircle cx='0' cy='12' r='20'/%3E%3Ccircle cx='0' cy='12' r='14'/%3E%3Ccircle cx='0' cy='12' r='8'/%3E%3Ccircle cx='48' cy='12' r='20'/%3E%3Ccircle cx='48' cy='12' r='14'/%3E%3Ccircle cx='48' cy='12' r='8'/%3E%3Ccircle cx='24' cy='24' r='20'/%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3C/g%3E%3C/svg%3E");--washi:none}}
+:root[data-theme="dark"]{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24' fill='none' stroke='%238EA2FF' stroke-opacity='.4' stroke-width='1.2'%3E%3Cg%3E%3Ccircle cx='0' cy='12' r='20'/%3E%3Ccircle cx='0' cy='12' r='14'/%3E%3Ccircle cx='0' cy='12' r='8'/%3E%3Ccircle cx='48' cy='12' r='20'/%3E%3Ccircle cx='48' cy='12' r='14'/%3E%3Ccircle cx='48' cy='12' r='8'/%3E%3Ccircle cx='24' cy='24' r='20'/%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3C/g%3E%3C/svg%3E");--washi:none}
+footer::after{content:"";position:absolute;left:0;right:0;top:0;height:26px;opacity:.5;transform:translateY(-100%);z-index:-1;pointer-events:none;background-image:var(--wave);background-position:left bottom;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+.card,.step,.fig,.brief{background-image:var(--washi);background-blend-mode:multiply}
+.enso path{stroke-linecap:round}
+.enso.will path{stroke-dasharray:1;stroke-dashoffset:1}
+.enso.will .kanji{opacity:0}
+.enso.will.go path{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s cubic-bezier(.5,.1,.2,1)}
+.enso.will.go path+path{transition-delay:.2s}
+.enso.will.go .kanji{opacity:1;transition:opacity .6s 1.1s}
+/* nuit d'encre : lune discrète dans l'ouverture, uniquement en mode sombre */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hubtop::after,:root:not([data-theme="light"]) .hero::after{content:"";position:absolute;top:28px;right:clamp(16px,6vw,90px);width:clamp(64px,9vw,120px);aspect-ratio:1;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 38% 36%,#F3EFE0 0 55%,#D9D3BC 100%);box-shadow:0 0 0 14px rgba(243,239,224,.06),0 0 80px 30px rgba(142,162,255,.18);opacity:.85}
+:root:not([data-theme="light"]) body{background-image:radial-gradient(120% 60% at 80% -10%,rgba(60,80,170,.22),transparent 60%)}}
+:root[data-theme="dark"] .hubtop::after,:root[data-theme="dark"] .hero::after{content:"";position:absolute;top:28px;right:clamp(16px,6vw,90px);width:clamp(64px,9vw,120px);aspect-ratio:1;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 38% 36%,#F3EFE0 0 55%,#D9D3BC 100%);box-shadow:0 0 0 14px rgba(243,239,224,.06),0 0 80px 30px rgba(142,162,255,.18);opacity:.85}
+:root[data-theme="dark"] body{background-image:radial-gradient(120% 60% at 80% -10%,rgba(60,80,170,.22),transparent 60%)}
+html:root[data-tint] footer::after,html:root[data-contrast="high"] footer::after,html:root[data-font] footer::after,html:root[data-calm] footer::after,html:root[data-focus] footer::after,html:root[data-simple] footer::after,html:root[data-tint] .hubtop::after,html:root[data-tint] .hero::after,html:root[data-contrast="high"] .hubtop::after,html:root[data-contrast="high"] .hero::after,html:root[data-font] .hubtop::after,html:root[data-font] .hero::after,html:root[data-calm] .hubtop::after,html:root[data-calm] .hero::after,html:root[data-focus] .hubtop::after,html:root[data-focus] .hero::after,html:root[data-simple] .hubtop::after,html:root[data-simple] .hero::after{display:none}
+html:root[data-tint] .card,html:root[data-tint] .step,html:root[data-tint] .fig,html:root[data-tint] .brief,html:root[data-contrast="high"] .card,html:root[data-contrast="high"] .step,html:root[data-contrast="high"] .fig,html:root[data-contrast="high"] .brief,html:root[data-font] .card,html:root[data-font] .step,html:root[data-font] .fig,html:root[data-font] .brief,html:root[data-calm] .card,html:root[data-calm] .step,html:root[data-simple] .card,html:root[data-simple] .step{background-image:none}
+html:root[data-tint],html:root[data-contrast="high"]{--shu:#B01C0C}
+@media print{footer::after,.hubtop::after,.hero::after{display:none}.card,.step,.fig,.brief{background-image:none}}
+
+.kjtip{position:fixed;z-index:99999;max-width:min(280px,calc(100vw - 16px));padding:8px 12px;background:var(--fg);color:var(--bg);border:2px solid var(--bg);font:500 .88rem/1.4 var(--font-body);pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.kjtip[hidden]{display:none}
+[data-kj]{cursor:help}
+.hanko[data-kj],.seal[data-kj],.enso[data-kj],.rei[data-kj]{pointer-events:auto}
+[data-kj]:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
+
+/* ===== Ergonomie et accessibilité ===== */
+html{scroll-behavior:smooth}
+body{font-size:1rem}
+.skip{position:absolute;left:12px;top:-60px;background:var(--accent);color:var(--accent-fg);padding:10px 16px;border-radius:6px;z-index:100;text-decoration:none;font-weight:500}
+.skip:focus{top:12px}
+header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px;margin-bottom:0}
+header.top .dock{position:static}
+section[id],main[id],.hero2,.hero{scroll-margin-top:84px}
+.dockbtn{font:inherit;font-size:.9rem;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:0 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.dockbtn:hover{border-color:var(--accent)}
+.dockbtn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.dockbtn svg{width:16px;height:16px;flex:none}
+.panel2{position:fixed;right:max(16px,2vw);top:calc(var(--hh,64px) + 6px);width:min(calc(100vw - 32px),360px);max-height:calc(100vh - var(--hh,64px) - 22px);overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:16px;z-index:40}
+.panel2[hidden]{display:none}
+.panel2 h2{font-size:1.05rem;margin-bottom:10px}
+.panel2 ol,.panel2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.panel2 a.tl{display:flex;align-items:center;gap:10px;padding:10px 8px;min-height:44px;color:var(--fg);text-decoration:none;border-radius:6px}
+.panel2 a.tl:hover{background:var(--accent-soft)}
+.panel2 a.tl[aria-current="true"]{background:var(--accent-soft);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.panel2 .sep{border-top:1px solid var(--line);margin-block:8px}
+.panel2 .sub{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 8px 2px}
+.opt{display:flex;flex-direction:column;gap:6px;padding-block:10px;border-bottom:1px solid var(--line)}
+.opt:last-of-type{border-bottom:none}
+.opt>span{font-weight:600;font-size:.95rem}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.tog{font:inherit;font-size:.9rem;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"],.tog[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.reset{margin-top:10px}
+.progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3))}
+.totop{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer;z-index:35;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+.totop svg{width:20px;height:20px}
+footer a{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+/* préférences */
+html:root[data-font="readable"]{--font-body:"Atkinson Hyperlegible","Verdana",sans-serif;--font-display:"Atkinson Hyperlegible","Verdana",sans-serif}
+html:root[data-space] body{line-height:1.9;letter-spacing:.03em;word-spacing:.1em}
+html:root[data-space] p{max-width:62ch}
+html:root[data-motion],html:root[data-motion] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+html:root[data-motion] .draw path.band{stroke-dasharray:none!important;stroke-dashoffset:0!important}
+html:root[data-theme="light"]{color-scheme:light}
+
+html:root[data-font="lexend"]{--font-body:"Lexend","Verdana",sans-serif;--font-display:"Lexend","Verdana",sans-serif}
+html:root[data-space="on"] body{line-height:1.9;letter-spacing:.04em;word-spacing:.12em}
+html:root[data-tint]{--fg:#1A1A1A;--muted:#3A3A3A;--accent:#0A5F59;--accent-fg:#FFFFFF;--c1:#0A5F59;--c2:#8A4B00;--c3:#A33100}
+html:root[data-tint="cream"]{--bg:#FAF1D8;--surface:#FFF9E8;--line:#D4C59A;--accent-soft:#F1E3BC}
+html:root[data-tint="blue"]{--bg:#E3EEF8;--surface:#F3F8FD;--line:#B3C8DD;--accent-soft:#D2E4F3}
+html:root[data-tint="green"]{--bg:#E2F1E4;--surface:#F2F9F3;--line:#B2D0B7;--accent-soft:#CFE7D3}
+html:root[data-tint] .hero2 h1,html:root[data-tint] h1{color:#111}
+html:root[data-calm] p,html:root[data-calm] li,html:root[data-calm] .lead{text-align:left;max-width:60ch}
+html:root[data-calm] *{font-style:normal!important}
+html:root[data-calm] .label,html:root[data-calm] .sub,html:root[data-calm] th,html:root[data-calm] .out{text-transform:none!important;letter-spacing:.02em!important}
+.ruler{position:fixed;left:0;right:0;top:40%;height:56px;box-shadow:0 0 0 100vmax rgba(0,0,0,.38);border-block:2px solid var(--accent);pointer-events:none;z-index:50}
+.ruler[hidden]{display:none}
+.brief{display:none;background:var(--accent-soft);border-left:5px solid var(--accent);border-radius:6px;padding:20px 24px;margin-block:8px 24px}
+.brief h2{font-size:1.15rem;margin-bottom:10px}
+.brief ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+html:root[data-simple] .brief{display:block}
+.help{display:none;color:var(--fg);font-size:.95rem;font-weight:600}
+html:root[data-nums] .help{display:block}
+.panel2 .hint{font-size:.85rem;color:var(--muted);margin:0 0 6px}
+.opt.row{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.opt.row .tog{flex:none;min-width:96px}
+html:root[data-big] a.btn,html:root[data-big] .btn,html:root[data-big] .dockbtn,html:root[data-big] .seg button,html:root[data-big] .tog,html:root[data-big] nav a,html:root[data-big] .panel2 a.tl,html:root[data-big] .lang button{min-height:52px;min-width:52px;padding-inline:18px}
+html:root[data-big] nav{gap:8px 16px}
+html:root[data-big] input[type=range]{height:44px}
+html:root[data-big] input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+html:root[data-big] input[type=range]::-moz-range-thumb{width:30px;height:30px}
+html:root[data-big] .card,html:root[data-big] .path{padding:28px}
+html:root[data-focus] .bandline,html:root[data-focus] .progress,html:root[data-focus] .chip,html:root[data-focus] .facts,html:root[data-focus] .tags,html:root[data-focus] .totop{display:none!important}
+html:root[data-focus] .draw path.band{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
+section.dim{opacity:.4;transition:opacity .25s}
+section.dim:focus-within,section.dim:hover{opacity:1}
+html:root[data-motion] section.dim{transition:none}
+html:root[data-contrast="high"]{--bg:#FFFFFF;--surface:#FFFFFF;--fg:#000000;--muted:#1A1A1A;--line:#000000;--accent:#00423D;--accent-fg:#FFFFFF;--accent-soft:#E3F3F1;--c1:#00423D;--c2:#6B3500;--c3:#8A2000}
+html:root[data-contrast="high"] .card,html:root[data-contrast="high"] .path,html:root[data-contrast="high"] .fig,html:root[data-contrast="high"] .chartbox{border-width:2px}
+html:root[data-contrast="high"] a{text-decoration:underline}
+@media (prefers-color-scheme:dark){html:root[data-contrast="high"]:not([data-theme="light"]){--bg:#000000;--surface:#000000;--fg:#FFFFFF;--muted:#F0F0F0;--line:#FFFFFF;--accent:#7DF0E4;--accent-fg:#000000;--accent-soft:#0B2E2B;--c1:#7DF0E4;--c2:#FFC857;--c3:#FF9E80}}
+html:root[data-contrast="high"][data-theme="dark"]{--bg:#000000;--surface:#000000;--fg:#FFFFFF;--muted:#F0F0F0;--line:#FFFFFF;--accent:#7DF0E4;--accent-fg:#000000;--accent-soft:#0B2E2B;--c1:#7DF0E4;--c2:#FFC857;--c3:#FF9E80}
+@media print{
+  .dockwrap,.progress,.totop,.skip,.ruler,.panel2{display:none!important}
+  :root{--bg:#fff;--surface:#fff;--fg:#000;--muted:#333;--line:#999}
+  body{background:#fff;color:#000;padding-inline:0}
+  header.top{position:static;border:none}
+  section{break-inside:avoid}
+  .draw path.band{stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:none!important}
+}
+@media (max-width:640px){header.top nav>a{display:none}header.top{gap:8px 12px}.dockbtn .lbl{display:none}.dockbtn{padding:0 10px}}
+
+/* iteration 2 : lisibilité mobile, sens des kanji, contrastes */
+.tags span,.lang button,th,.out,.legend,.legend2,.note{font-size:.875rem}
+.intro,.card p,.skills p,.dojo p{color:var(--fg)}
+.btn:hover{color:#14100C}
+.hero h1{max-width:22ch}
+.lang button{min-width:40px;min-height:40px;padding:0 8px}
+footer a{display:inline-block;padding-block:10px}
+/* kanji : traduction visible et repère de l'info-bulle */
+.kjcap{display:block;font:500 .875rem/1.35 var(--font-body);letter-spacing:0;text-transform:none}
+.path .kjcap{margin-top:-6px;padding-right:72px;opacity:.9}
+.sheet figcaption .kjcap{margin-top:6px;color:var(--fg)}
+.ensofig{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.dojo dt [data-kj],.rei[data-kj]{text-decoration:underline dotted 1.5px;text-underline-offset:5px}
+.step .mono .arn{font-family:var(--font-display);font-size:1.6rem;margin-left:8px;vertical-align:.35em;color:var(--fg)}
+@media (min-width:641px){header.top nav{gap:4px 14px}}
+/* schémas : version liste sur mobile, mêmes textes que le SVG */
+.figlist,.figlist-note{display:none}
+@media (max-width:640px){
+  header.top{gap:8px;padding-block:8px}
+  header.top .brand{font-size:clamp(1.05rem,4.6vw,1.5rem);gap:8px}
+  header.top .kamon{width:28px;height:28px}
+  header.top nav{margin-left:auto;gap:4px}
+  header.top .lang{margin-left:0}
+  .hero{padding-block:28px 36px;gap:18px}
+  .card{padding:18px}
+  .step{padding:16px}
+  .step .mono [lang="ja"]{font-size:2rem}
+  .skills>div{padding:12px 0}
+  .path{padding:24px;min-height:0}
+  footer{padding-bottom:72px}
+  .timeline li{grid-template-columns:minmax(0,1fr);gap:2px;padding-block:12px}
+  .hubtop::after,.hero::after{top:4px!important;width:40px!important;box-shadow:0 0 0 8px rgba(243,239,224,.06)!important}
+  .fig-alt svg,.fig-alt .figsvg{display:none}
+  .figlist{display:flex;flex-direction:column}
+  .figlist li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:10px 0;border-bottom:2px solid var(--line)}
+  .figlist li:last-child{border-bottom:none}
+  .figlist li::before{content:"";flex:none;width:10px;height:10px;background:var(--c1);align-self:center}
+  .figlist li.k2::before{background:var(--c2)}.figlist li.k3::before{background:var(--c3)}
+  .figlist li.ms::before{background:var(--fg);transform:rotate(45deg) scale(.85)}
+  .figlist b{font-weight:700}
+  .figlist span,.figlist i{color:var(--muted);font-size:.875rem;font-style:normal}
+  .figlist .ar{color:var(--fg)}
+  .figlist-note{display:block;margin-top:10px;font-size:.875rem;color:var(--muted)}
+}
+
+/* ===== Identité v3 : kamon E3 + monogramme M dans le B ===== */
+:root{--bg:#F2F5FB;--surface:#FFFFFF;--fg:#0E1B3D;--muted:#3F4B6B;--line:#C5CDE0;--grid:rgba(27,58,140,.075);
+  --accent:#1B3A8C;--accent-fg:#FFFFFF;--accent-soft:#E1E7F8;--c1:#1B3A8C;--c2:#E5490B;--c3:#4B5FE0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1230;--surface:#101C48;--fg:#E8EDFF;--muted:#AAB6DD;--line:#2B3B7A;--grid:rgba(142,162,255,.09);
+  --accent:#8EA2FF;--accent-fg:#0A1230;--accent-soft:#17265E;--c1:#6C7BE8;--c2:#FF8A4C;--c3:#A9B5FF}}
+:root[data-theme="dark"]{--bg:#0A1230;--surface:#101C48;--fg:#E8EDFF;--muted:#AAB6DD;--line:#2B3B7A;--grid:rgba(142,162,255,.09);
+  --accent:#8EA2FF;--accent-fg:#0A1230;--accent-soft:#17265E;--c1:#6C7BE8;--c2:#FF8A4C;--c3:#A9B5FF}
+.brand::before{content:none!important;display:none!important}
+.brand .mono-b{width:36px;height:36px;flex:none;color:var(--fg)}
+.e3deco{position:absolute;right:max(16px,2vw);bottom:18px;top:auto;width:clamp(90px,13vw,170px);height:auto;color:var(--accent);opacity:.4;pointer-events:none;z-index:-1}
+@media (max-width:720px){.e3deco{display:none}}
+@media print{.e3deco{display:none}}
+</style>
+<meta name="description" content="Rhéanova : gestion énergétique autonome pour aquarium. Programme ESP32, interface de supervision et serveur local testé, programmés par Mathieu Boutinon.">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="ecb85b27-28e9-4427-bc3a-584ab753adf6"></script>
+<meta name="theme-color" content="#F2F5FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1230" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Rhéanova · Mathieu Boutinon">
+<meta property="og:description" content="Gestion énergétique autonome pour aquarium : ESP32, IHM et serveur local testé.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mboutinon972.github.io/rheanova.html">
+<meta property="og:image" content="https://mboutinon972.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mathieu Boutinon : outils logiciels pour la recherche, IA appliquée, pilotage de projet">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="alternate icon" href="assets/favicon.ico">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem("a11y")||"{}"),h=document.documentElement;
+if(p.fs)h.style.fontSize=p.fs+"%";
+["theme","contrast","font","space","motion","tint","calm","nums","simple","big","focus"].forEach(function(k){if(p[k])h.setAttribute("data-"+k,p[k]);});}catch(e){}})();
+</script>
+<style>
+/* ===== Fiches projet : synthèse, faits clés, technos, lien vers la page complète ===== */
+.projs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.projs{grid-template-columns:minmax(0,1fr)}}
+.proj .kind{font-weight:700;color:var(--c2);font-size:.92rem}
+.proj p{max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 2px;padding:12px 0;border-block:2px solid var(--line)}
+.facts div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.facts dt{font-family:var(--font-display);font-weight:800;font-size:clamp(1.5rem,2.4vw,2rem);line-height:1;color:var(--fg);white-space:nowrap}
+.facts dd{margin:0;font-size:.88rem;color:var(--muted);line-height:1.35}
+.proj .actions{margin-top:6px}
+.sub2{margin-top:8px}
+@media(max-width:420px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+html:root[data-font] .facts dt,html:root[data-calm] .facts dt{line-height:1.1}
+/* Rhéanova : composants propres à l'étude de cas, sur les variables du site */
+.credit{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);border-top:2px solid var(--fg);max-width:880px}
+.credit dt,.credit dd{margin:0;padding:10px 18px 10px 0;border-bottom:1px solid var(--line)}
+.credit dt{font-weight:700}
+.credit dd{color:var(--muted)}.credit dd strong{color:var(--fg)}
+@media (max-width:560px){.credit{grid-template-columns:minmax(0,1fr)}.credit dt{border-bottom:0;padding-bottom:0}}
+.shot{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px;min-width:0}
+.shot button{all:unset;display:block;cursor:zoom-in}
+.shot button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:3px}
+.shot figcaption{font-size:.9rem;color:var(--muted);padding:10px 4px 2px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card .thumb{display:block;margin:-8px -8px 4px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.card .thumb img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:.96rem}
+.card .actions{margin-top:auto;padding-top:6px}
+.steph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.step p{color:var(--muted)}
+.step .how{font-size:.82rem;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.tag{font-family:var(--font-mono);font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 7px;white-space:nowrap}
+.t-real{color:var(--c1)}.t-wip{color:var(--c2)}.t-team{color:var(--muted)}
+.ok{color:var(--c1)}.warn{color:var(--muted)}.ko{color:var(--c2)}
+#chart{display:block;width:100%;height:auto}
+#chart .lbl{font:600 12px var(--font-mono,monospace)}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{font:inherit;font-family:var(--font-mono);font-size:.9rem;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:4px;min-width:48px;min-height:40px;cursor:pointer}
+.pick button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#rows tr.over td{color:var(--c2);font-weight:600}
+#rows td:first-child{white-space:normal}
+table.res th,table.res td{text-align:left;white-space:normal;vertical-align:top}
+table.res td:first-child{font-weight:600}
+.soon{border-style:dashed}
+dialog#zoom{border:1px solid var(--line);border-radius:6px;padding:0;background:var(--surface);color:var(--fg);max-width:min(96vw,1600px);width:96vw}
+dialog#zoom::backdrop{background:rgba(5,10,30,.82)}
+dialog#zoom img{display:block;width:100%;height:auto}
+.zbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="index.html"><svg class="mono-b" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M24,12 H58 Q78,12 78,30 Q78,43 65,49 Q83,54 83,69 Q83,88 60,88 H24 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M36,60 V26 L49,46 L62,26 V60" fill="none" stroke="var(--bg)" stroke-width="7"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,82.9 L34.4,82.9 L34.9,82.9 L35.4,82.8 L35.9,82.7 L36.3,82.5 L36.8,82.3 L37.3,82.1 L37.8,81.7 L38.2,81.2 L38.7,80.6 L39.2,79.8 L39.7,78.9 L40.1,77.8 L40.6,76.5 L41.1,75.1 L41.6,73.7 L42.0,72.1 L42.5,70.6 L43.0,69.1 L43.5,67.8 L44.0,66.6 L44.4,65.8 L44.9,65.2 L45.4,65.1 L45.9,65.2 L46.3,65.8 L46.8,66.6 L47.3,67.8 L47.8,69.1 L48.2,70.6 L48.7,72.1 L49.2,73.7 L49.7,75.1 L50.1,76.5 L50.6,77.8 L51.1,78.9 L51.6,79.8 L52.0,80.6 L52.5,81.2 L53.0,81.7 L53.5,82.1 L54.0,82.3 L54.4,82.5 L54.9,82.7 L55.4,82.8 L55.9,82.9 L56.3,82.9 L56.8,82.9 L57.3,83.0 L57.8,83.0 L58.2,83.0 L58.7,83.0 L59.2,83.0 L59.7,83.0 L60.1,83.0 L60.6,83.0 L61.1,83.0 L61.6,83.0 L62.0,83.0 L62.5,83.0 L63.0,83.0 L63.5,83.0 L64.0,83.0 L64.4,83.0 L64.9,83.0 L65.4,83.0 L65.9,83.0 L66.3,83.0 L66.8,83.0 L67.3,83.0 L67.8,83.0 L68.2,83.0 L68.7,83.0 L69.2,83.0 L69.7,83.0 L70.1,83.0 L70.6,83.0 L71.1,83.0 L71.6,83.0 L72.0,83.0 L72.5,83.0 L73.0,83.0 L73.0,83 Z" fill="#6C7BE8"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,83.0 L34.4,83.0 L34.9,83.0 L35.4,83.0 L35.9,83.0 L36.3,83.0 L36.8,83.0 L37.3,83.0 L37.8,83.0 L38.2,83.0 L38.7,83.0 L39.2,83.0 L39.7,83.0 L40.1,83.0 L40.6,82.9 L41.1,82.9 L41.6,82.9 L42.0,82.8 L42.5,82.7 L43.0,82.6 L43.5,82.5 L44.0,82.3 L44.4,82.1 L44.9,81.8 L45.4,81.4 L45.9,81.0 L46.3,80.5 L46.8,79.9 L47.3,79.2 L47.8,78.5 L48.2,77.7 L48.7,76.8 L49.2,76.0 L49.7,75.1 L50.1,74.2 L50.6,73.4 L51.1,72.8 L51.6,72.2 L52.0,71.7 L52.5,71.5 L53.0,71.4 L53.5,71.5 L54.0,71.7 L54.4,72.2 L54.9,72.8 L55.4,73.4 L55.9,74.2 L56.3,75.1 L56.8,76.0 L57.3,76.8 L57.8,77.7 L58.2,78.5 L58.7,79.2 L59.2,79.9 L59.7,80.5 L60.1,81.0 L60.6,81.4 L61.1,81.8 L61.6,82.1 L62.0,82.3 L62.5,82.5 L63.0,82.6 L63.5,82.7 L64.0,82.8 L64.4,82.9 L64.9,82.9 L65.4,82.9 L65.9,83.0 L66.3,83.0 L66.8,83.0 L67.3,83.0 L67.8,83.0 L68.2,83.0 L68.7,83.0 L69.2,83.0 L69.7,83.0 L70.1,83.0 L70.6,83.0 L71.1,83.0 L71.6,83.0 L72.0,83.0 L72.5,83.0 L73.0,83.0 L73.0,83 Z" fill="#A9B5FF"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,83.0 L34.4,83.0 L34.9,83.0 L35.4,83.0 L35.9,83.0 L36.3,83.0 L36.8,83.0 L37.3,83.0 L37.8,83.0 L38.2,83.0 L38.7,83.0 L39.2,83.0 L39.7,83.0 L40.1,83.0 L40.6,83.0 L41.1,83.0 L41.6,83.0 L42.0,83.0 L42.5,83.0 L43.0,83.0 L43.5,83.0 L44.0,83.0 L44.4,83.0 L44.9,83.0 L45.4,83.0 L45.9,83.0 L46.3,83.0 L46.8,82.9 L47.3,82.9 L47.8,82.9 L48.2,82.9 L48.7,82.8 L49.2,82.7 L49.7,82.7 L50.1,82.5 L50.6,82.4 L51.1,82.3 L51.6,82.1 L52.0,81.8 L52.5,81.6 L53.0,81.3 L53.5,81.0 L54.0,80.6 L54.4,80.2 L54.9,79.7 L55.4,79.3 L55.9,78.8 L56.3,78.4 L56.8,77.9 L57.3,77.5 L57.8,77.1 L58.2,76.8 L58.7,76.5 L59.2,76.3 L59.7,76.2 L60.1,76.1 L60.6,76.2 L61.1,76.3 L61.6,76.5 L62.0,76.8 L62.5,77.1 L63.0,77.5 L63.5,77.9 L64.0,78.4 L64.4,78.8 L64.9,79.3 L65.4,79.7 L65.9,80.2 L66.3,80.6 L66.8,81.0 L67.3,81.3 L67.8,81.6 L68.2,81.8 L68.7,82.1 L69.2,82.3 L69.7,82.4 L70.1,82.5 L70.6,82.7 L71.1,82.7 L71.6,82.8 L72.0,82.9 L72.5,82.9 L73.0,82.9 L73.0,83 Z" fill="#FF8A4C"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,82.9 L34.4,82.9 L34.9,82.9 L35.4,82.8 L35.9,82.7 L36.3,82.5 L36.8,82.3 L37.3,82.1 L37.8,81.7 L38.2,81.2 L38.7,80.6 L39.2,79.8 L39.7,78.8 L40.1,77.7 L40.6,76.5 L41.1,75.1 L41.6,73.5 L42.0,71.9 L42.5,70.3 L43.0,68.7 L43.5,67.2 L44.0,65.9 L44.4,64.8 L44.9,64.0 L45.4,63.5 L45.9,63.2 L46.3,63.2 L46.8,63.5 L47.3,63.9 L47.8,64.5 L48.2,65.1 L48.7,65.8 L49.2,66.4 L49.7,66.9 L50.1,67.3 L50.6,67.6 L51.1,67.9 L51.6,68.0 L52.0,68.2 L52.5,68.3 L53.0,68.4 L53.5,68.5 L54.0,68.7 L54.4,68.9 L54.9,69.2 L55.4,69.5 L55.9,69.9 L56.3,70.4 L56.8,70.8 L57.3,71.3 L57.8,71.8 L58.2,72.3 L58.7,72.7 L59.2,73.2 L59.7,73.7 L60.1,74.1 L60.6,74.6 L61.1,75.1 L61.6,75.6 L62.0,76.1 L62.5,76.6 L63.0,77.1 L63.5,77.7 L64.0,78.2 L64.4,78.7 L64.9,79.2 L65.4,79.7 L65.9,80.1 L66.3,80.6 L66.8,80.9 L67.3,81.3 L67.8,81.6 L68.2,81.8 L68.7,82.1 L69.2,82.3 L69.7,82.4 L70.1,82.5 L70.6,82.7 L71.1,82.7 L71.6,82.8 L72.0,82.9 L72.5,82.9 L73.0,82.9 L73.0,83" fill="none" stroke="#E8EDFF" stroke-width="1.7" stroke-linejoin="round"/></svg>Mathieu Boutinon</a>
+  <nav aria-label="Navigation">
+    <a href="index.html" data-i18n="nav_home"></a>
+    <a href="developpement.html" data-i18n="nav_dev_s"></a>
+    <a href="#demo" data-i18n="nav_demo"></a>
+    <a href="#realisations" data-i18n="nav_work"></a>
+    <a href="#contact" data-i18n="nav_contact"></a>
+    <a href="cv/CV_Mathieu_Boutinon_Dev_FR.pdf" data-cv="Dev" data-i18n="cv_link" target="_blank" rel="noopener"></a>
+    <span class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" id="lang-fr" aria-pressed="true">FR</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </span>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero"><svg class="e3deco" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="96.5" y1="50.0" x2="99.8" y2="50.0" stroke="currentColor" stroke-width="1"/><line x1="94.9" y1="62.0" x2="98.1" y2="62.9" stroke="currentColor" stroke-width="1"/><line x1="90.3" y1="73.2" x2="93.1" y2="74.9" stroke="currentColor" stroke-width="1"/><line x1="82.9" y1="82.9" x2="85.2" y2="85.2" stroke="currentColor" stroke-width="1"/><line x1="73.2" y1="90.3" x2="74.9" y2="93.1" stroke="currentColor" stroke-width="1"/><line x1="62.0" y1="94.9" x2="62.9" y2="98.1" stroke="currentColor" stroke-width="1"/><line x1="50.0" y1="96.5" x2="50.0" y2="99.8" stroke="currentColor" stroke-width="1"/><line x1="38.0" y1="94.9" x2="37.1" y2="98.1" stroke="currentColor" stroke-width="1"/><line x1="26.8" y1="90.3" x2="25.1" y2="93.1" stroke="currentColor" stroke-width="1"/><line x1="17.1" y1="82.9" x2="14.8" y2="85.2" stroke="currentColor" stroke-width="1"/><line x1="9.7" y1="73.2" x2="6.9" y2="74.9" stroke="currentColor" stroke-width="1"/><line x1="5.1" y1="62.0" x2="1.9" y2="62.9" stroke="currentColor" stroke-width="1"/><line x1="3.5" y1="50.0" x2="0.2" y2="50.0" stroke="currentColor" stroke-width="1"/><line x1="5.1" y1="38.0" x2="1.9" y2="37.1" stroke="currentColor" stroke-width="1"/><line x1="9.7" y1="26.7" x2="6.9" y2="25.1" stroke="currentColor" stroke-width="1"/><line x1="17.1" y1="17.1" x2="14.8" y2="14.8" stroke="currentColor" stroke-width="1"/><line x1="26.7" y1="9.7" x2="25.1" y2="6.9" stroke="currentColor" stroke-width="1"/><line x1="38.0" y1="5.1" x2="37.1" y2="1.9" stroke="currentColor" stroke-width="1"/><line x1="50.0" y1="3.5" x2="50.0" y2="0.2" stroke="currentColor" stroke-width="1"/><line x1="62.0" y1="5.1" x2="62.9" y2="1.9" stroke="currentColor" stroke-width="1"/><line x1="73.2" y1="9.7" x2="74.9" y2="6.9" stroke="currentColor" stroke-width="1"/><line x1="82.9" y1="17.1" x2="85.2" y2="14.8" stroke="currentColor" stroke-width="1"/><line x1="90.3" y1="26.7" x2="93.1" y2="25.1" stroke="currentColor" stroke-width="1"/><line x1="94.9" y1="38.0" x2="98.1" y2="37.1" stroke="currentColor" stroke-width="1"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width=".8"/><line x1="50" x2="50" y1="12" y2="88" stroke="currentColor" stroke-width=".7" stroke-dasharray="3 1.6"/><line x1="12" x2="88" y1="50" y2="50" stroke="currentColor" stroke-width=".7" stroke-dasharray="3 1.6"/><circle cx="50.0" cy="29.0" r="10.2" fill="#E5490B" stroke="currentColor" stroke-width="2.0"/><circle cx="68.2" cy="39.5" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="68.2" cy="60.5" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="50.0" cy="71.0" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="31.8" cy="60.5" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="31.8" cy="39.5" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="50" cy="50" r="2.6" fill="currentColor"/></svg>
+    <div class="bandline" aria-hidden="true"></div>
+    <p class="label" data-i18n="eyebrow"></p>
+    <h1 data-i18n="h1"></h1>
+    <p class="lead" data-i18n="lead"></p>
+    <span class="chip"><i></i><span data-i18n="avail"></span></span>
+    <div class="actions">
+      <a class="btn primary" href="rheanova/ihm/index.html" data-i18n="cta_demo"></a>
+      <a class="btn ghost" href="#tests" data-i18n="cta_tests"></a>
+    </div>
+  </div>
+
+  <section id="chiffres" class="proofsec" aria-label="Chiffres">
+    <h2 data-i18n="proof_h"></h2>
+    <div class="proof">
+      <div><span class="num n1" data-i18n="n1"></span><small data-i18n="l1"></small></div>
+      <div><span class="num n2" data-i18n="n2"></span><small data-i18n="l2"></small></div>
+      <div><span class="num n3" data-i18n="n3"></span><small data-i18n="l3"></small></div>
+      <div><span class="num n1" data-i18n="n4"></span><small data-i18n="l4"></small></div>
+    </div>
+  </section>
+
+  <section id="projet">
+    <h2 data-i18n="ctx_h"></h2>
+    <dl class="credit">
+      <dt data-i18n="d1"></dt><dd data-i18n-html="d1v"></dd>
+      <dt data-i18n="d2"></dt><dd data-i18n="d2v"></dd>
+      <dt data-i18n="d3"></dt><dd data-i18n="d3v"></dd>
+    </dl>
+    <figure class="shot">
+      <button type="button" data-img="rheanova/img/ihm-tableau.webp" data-cap="cap1" aria-label="Agrandir">
+        <img src="rheanova/img/ihm-tableau-960.webp" srcset="rheanova/img/ihm-tableau-960.webp 960w, rheanova/img/ihm-tableau.webp 1920w" sizes="(max-width:900px) 94vw, 1120px" width="1920" height="1080" alt="Tableau de bord Rhéanova : jauges température, pH, CO2, O2 et NO2, énergie, modules, alertes et automatisations.">
+      </button>
+      <figcaption data-i18n="cap1"></figcaption>
+    </figure>
+  </section>
+
+  <section id="demo">
+    <h2 data-i18n="demo_h"></h2>
+    <p class="intro" data-i18n="demo_intro"></p>
+    <div class="cards">
+      <article class="card">
+        <a class="thumb" href="rheanova/ihm/index.html"><img src="rheanova/img/ihm-tableau-960.webp" width="960" height="540" loading="lazy" alt="Tableau de bord Rhéanova avec données simulées."></a>
+        <h3 data-i18n="dm1t"></h3><p data-i18n="dm1d"></p>
+        <div class="actions"><a class="btn primary" href="rheanova/ihm/index.html" data-i18n="dm1a"></a></div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="rheanova/ihm/automations.html"><img src="rheanova/img/ihm-automations-960.webp" width="960" height="540" loading="lazy" alt="Page des règles d'automatisation SI condition ALORS action."></a>
+        <h3 data-i18n="dm2t"></h3><p data-i18n="dm2d"></p>
+        <div class="actions"><a class="btn primary" href="rheanova/ihm/automations.html" data-i18n="dm2a"></a><a class="btn ghost" href="rheanova/ihm/energie-modules.html" data-i18n="dm2b"></a></div>
+      </article>
+    </div>
+    <p class="note" data-i18n="demo_note"></p>
+  </section>
+
+  <section id="architecture">
+    <h2 data-i18n="arch_h"></h2>
+    <p class="intro" data-i18n="arch_i"></p>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section id="realisations">
+    <h2 data-i18n="work_h"></h2>
+    <p class="intro" data-i18n="work_i"></p>
+    <div class="cards">
+      <article class="card"><h3 data-i18n="c1t"></h3><ul data-i18n-html="c1d"></ul><div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Design system</span></div></article>
+      <article class="card"><h3 data-i18n="c2t"></h3><ul data-i18n-html="c2d"></ul><div class="tags"><span>JSON</span><span>API REST</span><span>ESP32-S3</span></div></article>
+      <article class="card"><h3 data-i18n="c3t"></h3><ul data-i18n-html="c3d"></ul><div class="tags"><span>PostgreSQL</span><span>TimescaleDB</span><span>Docker</span><span>SQL</span></div></article>
+      <article class="card"><h3 data-i18n="c4t"></h3><ul data-i18n-html="c4d"></ul><div class="tags"><span>Python</span><span>psycopg2</span><span>pg_dump</span></div></article>
+    </div>
+  </section>
+
+  <section id="tests">
+    <h2 data-i18n="tests_h"></h2>
+    <p class="intro" data-i18n="tests_i"></p>
+    <div class="demo">
+      <div class="chartbox">
+        <p class="label" data-i18n="g0"></p>
+        <svg id="chart" viewBox="0 0 720 320" role="img" aria-labelledby="chart-desc"><desc id="chart-desc" data-i18n="gdesc"></desc></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="panel">
+        <div class="ctrl">
+          <div class="row"><span id="pick-l" data-i18n="g1"></span></div>
+          <div class="pick" role="group" aria-labelledby="pick-l" id="pick"></div>
+        </div>
+        <div class="tablewrap" aria-live="polite">
+          <table>
+            <thead><tr><th data-i18n="th_prof"></th><th data-i18n="th_lat"></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="note" data-i18n="g2"></p>
+      </div>
+    </div>
+    <div class="tablewrap"><table class="res">
+      <thead><tr><th data-i18n="th1"></th><th data-i18n="th2"></th><th data-i18n="th3"></th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="r1a"></td><td data-i18n="r1b"></td><td data-i18n-html="r1c"></td></tr>
+        <tr><td data-i18n="r2a"></td><td data-i18n="r2b"></td><td data-i18n-html="r2c"></td></tr>
+        <tr><td data-i18n="r3a"></td><td data-i18n="r3b"></td><td data-i18n-html="r3c"></td></tr>
+        <tr><td data-i18n="r4a"></td><td data-i18n="r4b"></td><td data-i18n-html="r4c"></td></tr>
+        <tr><td data-i18n="r5a"></td><td data-i18n="r5b"></td><td data-i18n-html="r5c"></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="vues">
+    <h2 data-i18n="gal_h"></h2>
+    <div class="gal">
+      <figure class="shot"><button type="button" data-img="rheanova/img/ihm-energie.webp" data-cap="cap2" aria-label="Agrandir"><img src="rheanova/img/ihm-energie-960.webp" width="960" height="540" loading="lazy" alt="Vue énergie et modules : consommation, batterie, sources secteur, solaire et batterie, cartes des modules."></button><figcaption data-i18n="cap2"></figcaption></figure>
+      <figure class="shot"><button type="button" data-img="rheanova/img/ihm-historique.webp" data-cap="cap3" aria-label="Agrandir"><img src="rheanova/img/ihm-historique-960.webp" width="960" height="540" loading="lazy" alt="Vue historique : courbes de température, pH et CO2 sur 24 h, consommation sur 7 jours."></button><figcaption data-i18n="cap3"></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="reseau">
+    <h2 data-i18n="net_h"></h2>
+    <div class="card soon"><h3 data-i18n="p0"></h3><p data-i18n="p1"></p></div>
+  </section>
+
+  <section id="limites">
+    <h2 data-i18n="lim_h"></h2>
+    <div class="cards">
+      <article class="card"><h3 data-i18n="lim0"></h3><ul data-i18n-html="lim1"></ul></article>
+      <article class="card"><h3 data-i18n="m0"></h3><ul data-i18n-html="m1"></ul></article>
+    </div>
+    <h2 data-i18n="sk_h"></h2>
+    <div class="skills">
+      <div><h3 data-i18n="s1t"></h3><p data-i18n="s1d"></p></div>
+      <div><h3 data-i18n="s2t"></h3><p data-i18n="s2d"></p></div>
+      <div><h3 data-i18n="s3t"></h3><p data-i18n="s3d"></p></div>
+      <div><h3 data-i18n="s4t"></h3><p data-i18n="s4d"></p></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2 data-i18n="contact_h"></h2>
+    <div class="contact">
+      <p class="intro" data-i18n="contact_p"></p>
+      <span class="mail" id="mail">mathieuboutinon972@gmail.com</span>
+      <div class="actions">
+        <a class="btn primary" href="https://www.linkedin.com/in/mathieu-boutinon/" target="_blank" rel="noopener" data-umami-event="linkedin" data-i18n="linkedin"></a>
+        <a class="btn ghost" href="cv/CV_Mathieu_Boutinon_Dev_FR.pdf" data-cv="Dev" data-i18n="cv_btn" target="_blank" rel="noopener"></a>
+        <button type="button" class="btn ghost" id="copy" data-i18n="copy" data-umami-event="copie-adresse"></button>
+        <a class="btn ghost" href="mailto:mathieuboutinon972@gmail.com" data-i18n="mailto" data-umami-event="messagerie"></a>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+  </section>
+</main>
+<footer><span class="rei" lang="ja" aria-hidden="true" data-kj="rei">礼</span><a href="index.html" data-i18n="nav_home"></a> · <a href="developpement.html" data-i18n="nav_dev"></a> · <a href="projet.html" data-i18n="nav_pm"></a> · Mathieu Boutinon · EPF · CEA<br><small data-i18n="foot"></small> <small data-i18n="privacy"></small></footer>
+</div>
+
+<dialog id="zoom" aria-label="Image agrandie">
+  <div class="zbar"><span id="zcap"></span><button type="button" class="btn ghost" id="zclose" data-i18n="close"></button></div>
+  <img id="zimg" alt="">
+</dialog>
+
+<script>
+const I18N = {
+  fr: {
+    cv_link:"CV (PDF)", cv_btn:"Télécharger mon CV", privacy:"Mesure d'audience anonyme, sans cookie (Umami).",
+    nav_home:"Accueil", nav_dev:"Profil développement", nav_dev_s:"Développement", nav_pm:"Profil gestion de projet",
+    nav_demo:"Démo", nav_arch:"Architecture", nav_work:"Réalisations", nav_tests:"Tests", nav_lim:"Limites", nav_contact:"Contact",
+    eyebrow:"Étude de cas · logiciel embarqué, IHM et serveur",
+    h1:"Rhéanova : piloter l'énergie d'un aquarium, du capteur à l'écran.",
+    lead:"Un système de gestion énergétique autonome : secteur, solaire et batterie, priorités de charge et supervision en temps réel. Si le courant coupe, filtration et chauffage passent en premier.",
+    avail:"Toute la programmation, dans une équipe de six",
+    cta_demo:"Ouvrir l'interface", cta_tests:"Voir les tests serveur",
+    proof_h:"En quelques chiffres",
+    n1:"×25", l1:"de marge : le serveur retenu tient 100 aquariums quand la V1 en demande 4",
+    n2:"1,6 s", l2:"pour restaurer 500 000 mesures sur une machine vierge, sans perte",
+    n3:"5", l3:"campagnes de tests serveur, chacune avec sa fiche de décision",
+    n4:"5", l4:"vues dans l'interface : tableau de bord, énergie, historique, automatisations, tâches",
+    ctx_h:"Le projet",
+    d1:"Rôle", d1v:"<strong>Toute la programmation.</strong> Programme du mini serveur ESP32-S3, interface de supervision, échange de données entre les deux, base de données du serveur et campagnes de tests.",
+    d2:"Équipe", d2v:"6 élèves ingénieurs : un chef de projet dans le rôle du client autoentrepreneur (finances, étude de marché), un chargé des capteurs, deux pour l'électrique et la soudure des cartes, un pour le PCB, et moi pour la programmation.",
+    d3:"Cadre", d3v:"Projet d'école d'ingénieurs mené sur deux ans, en 4e et 5e années, à partir d'un cahier des charges découpé en lots.",
+    cap1:"Le tableau de bord que j'ai codé : paramètres de l'eau, énergie, modules pilotés, alertes et automatisations.",
+    demo_h:"Démo à essayer",
+    demo_intro:"L'interface tourne directement dans le navigateur. Un petit script remplace l'ESP32 : il fait varier les capteurs et accepte les commandes, comme le ferait la carte. Rien n'est réellement piloté. Meilleur rendu sur ordinateur.",
+    dm1t:"Tableau de bord", dm1d:"Allume ou coupe un module, change de mode d'énergie, lance la coupure d'urgence avec son compte à rebours, ou une calibration des capteurs.", dm1a:"Ouvrir le tableau de bord",
+    dm2t:"Automatisations et énergie", dm2d:"Crée une règle « si température < 23 °C, alors chauffage », active ou désactive les règles, puis regarde les sources et les priorités d'alimentation.", dm2a:"Créer une règle", dm2b:"Énergie et modules",
+    demo_note:"Les valeurs affichées sont simulées. Dans le vrai système, elles viennent des capteurs et de l'ESP32 de l'équipe.",
+    arch_h:"Du capteur à l'écran",
+    arch_i:"Le cahier des charges impose une règle simple : l'interface n'a aucune logique métier. Les seuils, règles et alertes sont calculés côté mini serveur ; l'écran affiche et envoie des commandes. Chaque étape indique qui la porte et où elle en est : les étapes 3 à 6 sont les miennes.",
+    work_h:"Ce que j'ai réalisé",
+    work_i:"Dans une équipe de six, j'étais seul sur le logiciel. Les autres membres portaient les capteurs, l'électronique de puissance, le PCB et la partie client.",
+    c1t:"L'interface de supervision", c1d:"<li>Cinq vues : tableau de bord, énergie et modules, historique, automatisations, tâches d'entretien.</li><li>Jauges avec seuils normal, attention et critique, alertes, mode auto, économie ou manuel.</li><li>Actions sensibles protégées : coupure d'urgence avec compte à rebours, mode maintenance, calibration.</li>",
+    c2t:"L'échange avec l'ESP32", c2d:"<li>Un contrat de données unique : l'ESP32 écrit état, énergie et modules ; l'interface écrit commandes, règles et tâches.</li><li>Chaque commande porte une date d'envoi et une date d'acquittement par la carte.</li><li>Lecture régulière, cache et repli sur des valeurs par défaut si la carte ne répond plus.</li>",
+    c3t:"La base du serveur local", c3d:"<li>Table des mesures sous PostgreSQL et TimescaleDB, avec un index anti-doublon : une mesure n'est jamais enregistrée deux fois.</li><li>Trois profils matériels simulés dans Docker : Raspberry Pi, mini-PC et PC de développement.</li>",
+    c4t:"Les tests et décisions", c4d:"<li>Scripts Python de charge, de purge, de crash, de sauvegarde et de sécurité.</li><li>Une fiche de décision par point du cahier des charges, présentée en réunion de validation.</li>",
+    tests_h:"Tests du serveur",
+    tests_i:"Quel matériel choisir pour le serveur local ? J'ai lancé les trois profils en même temps, à charge égale, en augmentant le nombre d'aquariums. Choisis un palier pour lire les valeurs.",
+    g0:"Latence d'écriture maximale selon le nombre d'aquariums",
+    gdesc:"Courbes de latence d'écriture maximale pour trois profils matériels, de 4 à 100 aquariums. Le Raspberry Pi dépasse 2 secondes à 100 aquariums.",
+    g1:"Nombre d'aquariums", th_prof:"Profil", th_lat:"Écriture max",
+    g2:"4 modules × 10 capteurs par aquarium, synchronisation toutes les 60 s, 5 lecteurs simultanés, 2 minutes par palier. Seuil du cahier des charges : 2 s.",
+    thr:"Seuil 2 s", over:"au-delà du seuil",
+    th1:"Point testé", th2:"Méthode", th3:"Résultat",
+    r1a:"Matériel", r1b:"3 profils en parallèle, 4 à 100 aquariums", r1c:"<b class=\"ok\">Mini-PC retenu</b>, le Raspberry Pi décroche dès 50 aquariums",
+    r2a:"Sauvegarde", r2b:"pg_dump puis restauration après effacement complet du disque", r2c:"<b class=\"ok\">500 000 lignes identiques</b>, 0,8 s de sauvegarde, 1,6 s de restauration",
+    r3a:"Rétention", r3b:"Purge des mesures de plus d'un an", r3c:"<b class=\"warn\">Fonctionne par blocs de 7 jours</b> : précision réglable via la taille des blocs",
+    r4a:"Sécurité", r4b:"Connexions avec bon, mauvais ou sans mot de passe", r4c:"<b class=\"ok\">Accès refusés comme prévu</b> ; port à restreindre avant la mise en service",
+    r5a:"Résilience", r5b:"Arrêt brutal du conteneur, puis attente du redémarrage", r5c:"<b class=\"ko\">Pas de redémarrage automatique</b> ; données intactes après relance manuelle",
+    gal_h:"Les autres vues",
+    cap2:"Énergie et modules : sources, batterie LiFePO4 et priorité de chaque équipement.",
+    cap3:"Historique : paramètres de l'eau sur 24 h et consommation de la semaine.",
+    net_h:"Réseau", p0:"Plan d'adressage, en préparation", p1:"Le plan d'adressage du réseau local (ESP32, serveur, postes de supervision) sera ajouté ici dès qu'il sera finalisé.",
+    lim_h:"Limites", lim0:"Ce qui reste à faire",
+    lim1:"<li>Le service serveur en C++ n'en est qu'au squelette : la base est prête et testée, le programme qui l'alimente reste à écrire.</li><li>L'interface lit un fichier JSON partagé ; le passage en WebSocket, recommandé par le cahier des charges, est prévu.</li><li>Le redémarrage automatique après un crash ne fonctionne pas encore. J'ai écarté la piste de la politique Docker (même échec avec <code>always</code>), la cause reste à trouver.</li>",
+    m0:"Choix assumés",
+    m1:"<li>Pas d'accès par Internet : tout reste sur le réseau local, comme le demande le cahier des charges.</li><li>Pas de logique dans l'écran : si l'interface tombe, l'ESP32 continue de protéger l'aquarium.</li><li>Pas de matériel surdimensionné : le choix repose sur des mesures, pas sur une intuition.</li>",
+    sk_h:"Ce que ce projet montre",
+    s1t:"Seul sur le logiciel", s1d:"Porter toute la programmation d'une équipe pluridisciplinaire et se caler sur le travail des autres lots.",
+    s2t:"Décider avec des mesures", s2d:"Chaque choix de serveur s'appuie sur un test reproductible et une fiche de décision.",
+    s3t:"Dire ce qui ne marche pas", s3d:"Un échec documenté avec son diagnostic vaut mieux qu'un résultat arrangé.",
+    s4t:"Penser à l'opérateur", s4d:"Une interface lisible d'un coup d'œil, avec des garde-fous sur les actions dangereuses.",
+    contact_h:"Contact", contact_p:"Vous avez un besoin d'outil, de supervision ou de traitement de données ? Écrivez-moi pour en parler.",
+    copy:"Copier l'adresse", mailto:"Ouvrir ma messagerie", linkedin:"Mon profil LinkedIn",
+    copied:"Adresse copiée.", copyfail:"Copie impossible ici : l'adresse est sélectionnée, copiez-la avec Ctrl+C.",
+    close:"Fermer", foot:"Rhéanova · projet de 4e et 5e années en équipe de six · données de la démo simulées.",
+    t_real:"Réalisé", t_wip:"En cours", t_team:"Équipe"
+  },
+  en: {
+    cv_link:"CV (PDF)", cv_btn:"Download my CV", privacy:"Anonymous, cookie-free audience measurement (Umami).",
+    nav_home:"Home", nav_dev:"Developer profile", nav_dev_s:"Development", nav_pm:"Project management profile",
+    nav_demo:"Demo", nav_arch:"Architecture", nav_work:"Work", nav_tests:"Tests", nav_lim:"Limits", nav_contact:"Contact",
+    eyebrow:"Case study · embedded software, HMI and server",
+    h1:"Rhéanova: managing an aquarium's energy, from sensor to screen.",
+    lead:"A self-contained energy management system: mains, solar and battery, load priorities and real-time monitoring. If the power goes out, filtration and heating come first.",
+    avail:"All the programming, in a team of six",
+    cta_demo:"Open the interface", cta_tests:"See the server tests",
+    proof_h:"In a few figures",
+    n1:"×25", l1:"headroom: the chosen server handles 100 aquariums where V1 needs 4",
+    n2:"1.6 s", l2:"to restore 500,000 measurements on a blank machine, with no loss",
+    n3:"5", l3:"server test campaigns, each with its decision sheet",
+    n4:"5", l4:"interface views: dashboard, energy, history, automations, tasks",
+    ctx_h:"The project",
+    d1:"Role", d1v:"<strong>All the programming.</strong> ESP32-S3 mini server program, monitoring interface, data exchange between the two, server database and test campaigns.",
+    d2:"Team", d2v:"6 engineering students: a project lead playing the self-employed client (finance, market research), a sensor lead, two on electrical work and board soldering, one on the PCB, and me on programming.",
+    d3:"Context", d3v:"Engineering school project run over two years, in the fourth and fifth years, from a specification split into work packages.",
+    cap1:"The dashboard I coded: water parameters, energy, controlled modules, alerts and automations.",
+    demo_h:"Demo to try",
+    demo_intro:"The interface runs right in the browser. A small script stands in for the ESP32: it varies the sensors and accepts commands, as the board would. Nothing is actually controlled. Best viewed on a computer.",
+    dm1t:"Dashboard", dm1d:"Switch a module on or off, change the energy mode, trigger the emergency cut-off with its countdown, or run a sensor calibration.", dm1a:"Open the dashboard",
+    dm2t:"Automations and energy", dm2d:"Create a rule “if temperature < 23 °C, then heating”, turn rules on or off, then look at the sources and power priorities.", dm2a:"Create a rule", dm2b:"Energy and modules",
+    demo_note:"Displayed values are simulated. In the real system they come from the team's sensors and ESP32. The interface itself is in French.",
+    arch_h:"From sensor to screen",
+    arch_i:"The specification sets one simple rule: the interface holds no business logic. Thresholds, rules and alerts are computed on the mini server; the screen displays and sends commands. Each step shows who owns it and where it stands: steps 3 to 6 are mine.",
+    work_h:"What I built",
+    work_i:"In a team of six, I was alone on software. The other members owned the sensors, power electronics, the PCB and the client side.",
+    c1t:"The monitoring interface", c1d:"<li>Five views: dashboard, energy and modules, history, automations, maintenance tasks.</li><li>Gauges with normal, warning and critical thresholds, alerts, auto, eco or manual mode.</li><li>Sensitive actions guarded: emergency cut-off with countdown, maintenance mode, calibration.</li>",
+    c2t:"The ESP32 exchange", c2d:"<li>A single data contract: the ESP32 writes state, energy and modules; the interface writes commands, rules and tasks.</li><li>Each command carries a sent time and an acknowledgement time from the board.</li><li>Regular polling, caching and fallback to default values if the board stops answering.</li>",
+    c3t:"The local server database", c3d:"<li>Measurement table on PostgreSQL and TimescaleDB, with a de-duplication index: a measurement is never stored twice.</li><li>Three hardware profiles simulated in Docker: Raspberry Pi, mini PC and dev PC.</li>",
+    c4t:"Tests and decisions", c4d:"<li>Python scripts for load, purge, crash, backup and security.</li><li>One decision sheet per specification item, presented in validation meetings.</li>",
+    tests_h:"Server tests",
+    tests_i:"Which hardware for the local server? I ran the three profiles at the same time, under the same load, increasing the number of aquariums. Pick a step to read the values.",
+    g0:"Maximum write latency by number of aquariums",
+    gdesc:"Maximum write latency curves for three hardware profiles, from 4 to 100 aquariums. The Raspberry Pi goes past 2 seconds at 100 aquariums.",
+    g1:"Number of aquariums", th_prof:"Profile", th_lat:"Max write",
+    g2:"4 modules × 10 sensors per aquarium, sync every 60 s, 5 concurrent readers, 2 minutes per step. Specification threshold: 2 s.",
+    thr:"2 s limit", over:"over the limit",
+    th1:"Item tested", th2:"Method", th3:"Result",
+    r1a:"Hardware", r1b:"3 profiles in parallel, 4 to 100 aquariums", r1c:"<b class=\"ok\">Mini PC chosen</b>, the Raspberry Pi falls behind from 50 aquariums",
+    r2a:"Backup", r2b:"pg_dump then restore after wiping the whole disk", r2c:"<b class=\"ok\">500,000 identical rows</b>, 0.8 s backup, 1.6 s restore",
+    r3a:"Retention", r3b:"Purge of measurements older than one year", r3c:"<b class=\"warn\">Works in 7-day blocks</b>: precision tunable through block size",
+    r4a:"Security", r4b:"Connections with right, wrong or no password", r4c:"<b class=\"ok\">Access refused as expected</b>; port to restrict before going live",
+    r5a:"Resilience", r5b:"Hard kill of the container, then wait for restart", r5c:"<b class=\"ko\">No automatic restart</b>; data intact after manual restart",
+    gal_h:"The other views",
+    cap2:"Energy and modules: sources, LiFePO4 battery and each device's priority.",
+    cap3:"History: water parameters over 24 h and the week's consumption.",
+    net_h:"Network", p0:"Addressing plan, in progress", p1:"The local network addressing plan (ESP32, server, monitoring stations) will be added here once it is final.",
+    lim_h:"Limits", lim0:"What remains to be done",
+    lim1:"<li>The C++ server service is only a skeleton: the database is ready and tested, the program that feeds it is still to be written.</li><li>The interface reads a shared JSON file; moving to WebSocket, as the specification recommends, is planned.</li><li>Automatic restart after a crash does not work yet. I ruled out the Docker restart policy (same failure with <code>always</code>); the cause is still to be found.</li>",
+    m0:"Deliberate choices",
+    m1:"<li>No Internet access: everything stays on the local network, as the specification requires.</li><li>No logic in the screen: if the interface goes down, the ESP32 keeps protecting the aquarium.</li><li>No oversized hardware: the choice rests on measurements, not on a hunch.</li>",
+    sk_h:"What this project shows",
+    s1t:"Alone on software", s1d:"Owning all the programming in a multidisciplinary team and fitting in with the other work packages.",
+    s2t:"Deciding with measurements", s2d:"Every server choice rests on a reproducible test and a decision sheet.",
+    s3t:"Saying what doesn't work", s3d:"A documented failure with its diagnosis is worth more than a polished result.",
+    s4t:"Designing for the operator", s4d:"An interface you read at a glance, with safeguards on dangerous actions.",
+    contact_h:"Contact", contact_p:"Need a tool, monitoring or data processing? Write to me to talk it through.",
+    copy:"Copy address", mailto:"Open my mail app", linkedin:"My LinkedIn profile",
+    copied:"Address copied.", copyfail:"Copying is not available here: the address is selected, copy it with Ctrl+C.",
+    close:"Close", foot:"Rhéanova · fourth- and fifth-year project in a team of six · demo data simulated.",
+    t_real:"Built", t_wip:"In progress", t_team:"Team"
+  }
+};
+const $ = id => document.getElementById(id);
+let lang = "fr";
+try { const s = localStorage.getItem("lang"); if (s === "fr" || s === "en") lang = s; else if ((navigator.language || "").slice(0,2) === "en") lang = "en"; } catch (e) {}
+const t = k => (I18N[lang][k] ?? I18N.fr[k] ?? k);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const STEPS = [
+ ["team","Mesurer","Température, pH, CO₂, O₂, NO₂, conductivité et niveau d'eau.","Capteurs, chargé capteurs",
+  "Measure","Temperature, pH, CO₂, O₂, NO₂, conductivity and water level.","Sensors, sensor lead"],
+ ["team","Alimenter","Secteur, panneaux solaires et batterie LiFePO4, sorties pilotées par relais.","Électrique, soudure et PCB",
+  "Power","Mains, solar panels and LiFePO4 battery, relay-driven outputs.","Electrical, soldering and PCB"],
+ ["wip","Piloter","Le mini serveur ESP32-S3 applique les priorités, les seuils et les règles.","ESP32-S3, programmé par moi",
+  "Control","The ESP32-S3 mini server applies priorities, thresholds and rules.","ESP32-S3, programmed by me"],
+ ["real","Échanger","Un contrat de données : la carte écrit l'état, l'écran écrit les commandes, la carte les acquitte.","JSON partagé, WebSocket prévu",
+  "Exchange","One data contract: the board writes state, the screen writes commands, the board acknowledges them.","Shared JSON, WebSocket planned"],
+ ["real","Superviser","L'opérateur voit tout d'un coup d'œil et agit : modules, mode d'énergie, règles, entretien.","Interface en 5 vues",
+  "Supervise","The operator sees everything at a glance and acts: modules, energy mode, rules, maintenance.","5-view interface"],
+ ["real","Historiser","Les mesures sont gardées sur un serveur local pour l'historique, sauvegardées et purgées.","PostgreSQL, TimescaleDB, Docker",
+  "Store","Measurements are kept on a local server for history, backed up and purged.","PostgreSQL, TimescaleDB, Docker"]];
+const KJ = ["一","二","三","四","五","六"];
+const X = [4,10,30,50,100];
+const SERIES = [
+ {fr:"PC de dev, sans limite", en:"Dev PC, no limit", v:[154,117,204,294,717], c:"var(--muted)"},
+ {fr:"Raspberry Pi, 1 CPU / 512 Mo", en:"Raspberry Pi, 1 CPU / 512 MB", v:[172,223,690,1778,3813], c:"var(--c2)"},
+ {fr:"Mini-PC, 4 CPU / 4 Go (retenu)", en:"Mini PC, 4 CPU / 4 GB (chosen)", v:[97,80,166,332,529], c:"var(--c1)"}];
+let sel = 4;
+const fmt = ms => { const s = ms >= 1000 ? (ms/1000).toFixed(2) + " s" : ms + " ms"; return lang === "fr" ? s.replace(".", ",") : s; };
+
+function renderSteps(){
+  const o = lang === "en" ? 4 : 1;
+  $("steps").innerHTML = STEPS.map((s,i) => `<div class="step"><div class="steph"><span class="mono" data-kj="n${i+1}"><span lang="ja">${KJ[i]}</span><span class="arn" aria-hidden="true">${i+1}</span></span><span class="tag t-${s[0]}">${t("t_"+s[0])}</span></div><h3>${esc(s[o])}</h3><p>${esc(s[o+1])}</p><p class="how mono">${esc(s[o+2])}</p></div>`).join("");
+}
+function renderChart(){
+  const W=720,H=320,L=56,R=16,T=14,B=36,ymax=4000;
+  const xs=i=>L+i*(W-L-R)/(X.length-1), ys=v=>T+(H-T-B)*(1-v/ymax);
+  let g="";
+  for(let v=0;v<=ymax;v+=1000) g+=`<line stroke="var(--line)" x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}"/><text class="lbl" fill="var(--muted)" x="${L-8}" y="${ys(v)+4}" text-anchor="end">${v/1000} s</text>`;
+  X.forEach((x,i)=>{ g+=`<text class="lbl" fill="var(--muted)" x="${xs(i)}" y="${H-12}" text-anchor="middle">${x}</text>`; });
+  const si=X.indexOf(sel);
+  g+=`<line stroke="var(--fg)" stroke-dasharray="3 3" x1="${xs(si)}" x2="${xs(si)}" y1="${T}" y2="${H-B}"/>`;
+  g+=`<line stroke="var(--c2)" stroke-width="2" stroke-dasharray="6 5" x1="${L}" x2="${W-R}" y1="${ys(2000)}" y2="${ys(2000)}"/><text class="lbl" fill="var(--c2)" font-weight="700" x="${L+6}" y="${ys(2000)-6}">${esc(t("thr"))}</text>`;
+  SERIES.forEach(s=>{
+    g+=`<polyline fill="none" stroke="${s.c}" stroke-width="3" points="${s.v.map((v,i)=>xs(i)+","+ys(v)).join(" ")}"/>`;
+    s.v.forEach((v,i)=>{ g+=`<circle fill="${s.c}" cx="${xs(i)}" cy="${ys(v)}" r="${i===si?6:4}"/>`; });
+  });
+  const svg=$("chart"); const d=svg.querySelector("desc"); d.textContent=t("gdesc"); svg.innerHTML=d.outerHTML+g;
+  $("legend").innerHTML=SERIES.map(s=>`<span><i class="sw" style="background:${s.c}"></i>${esc(s[lang])}</span>`).join("");
+  $("pick").innerHTML=X.map(x=>`<button type="button" aria-pressed="${x===sel}" data-x="${x}">${x}</button>`).join("");
+  $("rows").innerHTML=SERIES.map(s=>{ const v=s.v[si]; return `<tr${v>2000?' class="over"':''}><td>${esc(s[lang])}${v>2000?' · '+esc(t("over")):''}</td><td class="mono">${fmt(v)}</td></tr>`; }).join("");
+}
+$("pick").addEventListener("click", e => { const b=e.target.closest("button"); if(!b) return; sel=+b.dataset.x; renderChart(); document.querySelector(`#pick button[data-x="${sel}"]`).focus(); });
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+  $("lang-fr").setAttribute("aria-pressed", String(lang === "fr"));
+  $("lang-en").setAttribute("aria-pressed", String(lang === "en"));
+  $("status").textContent = "";
+  renderSteps(); renderChart();
+}
+function setLang(l){ lang = l; try { localStorage.setItem("lang", l); } catch (e) {} applyLang(); }
+$("lang-fr").addEventListener("click", () => setLang("fr"));
+$("lang-en").addEventListener("click", () => setLang("en"));
+
+const dlg = $("zoom");
+document.querySelectorAll(".shot button").forEach(b => b.addEventListener("click", () => {
+  const im = $("zimg"); im.src = b.dataset.img; im.alt = b.querySelector("img").alt;
+  $("zcap").textContent = t(b.dataset.cap);
+  if (dlg.showModal) dlg.showModal(); else window.open(b.dataset.img, "_blank");
+}));
+$("zclose").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+function selectMail(){ const r = document.createRange(); r.selectNodeContents($("mail")); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+$("copy").addEventListener("click", () => {
+  const addr = $("mail").textContent.trim();
+  const fail = () => { selectMail(); $("status").textContent = t("copyfail"); };
+  try { navigator.clipboard.writeText(addr).then(() => { $("status").textContent = t("copied"); }, fail); } catch (e) { fail(); }
+});
+
+applyLang();
+</script>
+<script>
+(function(){
+var T={fr:{toc:"Sommaire",toc_t:"Sommaire de la page",a11y:"Accessibilité",a11y_t:"Réglages d'accessibilité",top:"Haut de page",pages:"Autres pages",
+ p_home:"Accueil",p_dev:"Développement",p_pm:"Gestion de projet",p_ugv:"Projet UGV-IA",p_rh:"Projet Rhéanova",size:"Taille du texte",theme:"Thème",t_auto:"Auto",t_light:"Clair",t_dark:"Sombre",
+ contrast:"Contraste renforcé",space:"Espacement du texte élargi",motion:"Réduire les animations",on:"Activé",off:"Désactivé",reset:"Tout réinitialiser",skip:"Aller au contenu",totop:"Retour en haut",
+ s_small:"A",s_mid:"A+",s_big:"A++",s_t1:"Texte normal",s_t2:"Texte agrandi",s_t3:"Texte très agrandi",
+ g_profile:"Profils d'aide rapide",g_profile_n:"Ces profils règlent plusieurs options d'un coup. Vous pouvez ensuite les ajuster. Ce sont des aides générales, pas un réglage médical.",
+ pr_dyslexia:"Dyslexie",pr_dyscalculia:"Dyscalculie",pr_dyspraxia:"Dyspraxie",pr_dysphasia:"Dysphasie, dysorthographie",pr_attention:"Attention (TDAH)",pr_none:"Aucun profil",
+ g_read:"Lecture",font:"Police",f_std:"Standard",f_atk:"Atkinson (très lisible)",f_lex:"Lexend (fluidité de lecture)",tint:"Teinte du fond",tn_none:"Aucune",tn_cream:"Crème",tn_blue:"Bleu pâle",tn_green:"Vert pâle",
+ calm:"Texte posé : aligné à gauche, lignes courtes, sans italique ni capitales",ruler:"Règle de lecture (suit le doigt ou la souris)",simple:"Résumé en phrases simples",
+ g_num:"Chiffres",nums:"Expliquer les chiffres en mots",g_motor:"Gestes et attention",big:"Grandes zones cliquables",focus:"Mode concentration (masque les décors, atténue le reste)",
+ brief_t:"En bref, en phrases simples",num_t:"En mots"},
+ en:{toc:"Contents",toc_t:"Page contents",a11y:"Accessibility",a11y_t:"Accessibility settings",top:"Top of page",pages:"Other pages",
+ p_home:"Home",p_dev:"Development",p_pm:"Project management",p_ugv:"UGV-IA project",p_rh:"Rhéanova project",size:"Text size",theme:"Theme",t_auto:"Auto",t_light:"Light",t_dark:"Dark",
+ contrast:"High contrast",space:"Wider text spacing",motion:"Reduce animations",on:"On",off:"Off",reset:"Reset everything",skip:"Skip to content",totop:"Back to top",
+ s_small:"A",s_mid:"A+",s_big:"A++",s_t1:"Normal text",s_t2:"Larger text",s_t3:"Much larger text",
+ g_profile:"Quick help profiles",g_profile_n:"These profiles set several options at once. You can then adjust them. They are general aids, not a medical setting.",
+ pr_dyslexia:"Dyslexia",pr_dyscalculia:"Dyscalculia",pr_dyspraxia:"Dyspraxia",pr_dysphasia:"Dysphasia, dysorthographia",pr_attention:"Attention (ADHD)",pr_none:"No profile",
+ g_read:"Reading",font:"Font",f_std:"Standard",f_atk:"Atkinson (highly legible)",f_lex:"Lexend (reading fluency)",tint:"Background tint",tn_none:"None",tn_cream:"Cream",tn_blue:"Pale blue",tn_green:"Pale green",
+ calm:"Calm text: left-aligned, short lines, no italics or capitals",ruler:"Reading ruler (follows finger or mouse)",simple:"Summary in plain sentences",
+ g_num:"Numbers",nums:"Explain numbers in words",g_motor:"Gestures and attention",big:"Large click targets",focus:"Focus mode (hides decoration, dims the rest)",
+ brief_t:"In short, in plain sentences",num_t:"In words"}};
+var PAGE=(location.pathname.split("/").pop()||"index.html").replace(".html","");
+if(["index","projet","developpement","ugv-ia","rheanova"].indexOf(PAGE)<0)PAGE=document.querySelector("#demo")?"developpement":(document.querySelector("#demarche")?"projet":"index");
+var BRIEF={
+ "rheanova":{fr:["Avec une équipe de six, nous avons construit un système qui gère l'électricité d'un aquarium.","S'il n'y a plus de courant, il garde d'abord en marche ce qui protège les poissons.","J'ai écrit tous les programmes : la carte électronique, l'écran de contrôle et le serveur.","Vous pouvez essayer l'écran de contrôle dans votre navigateur."],
+        en:["With a team of six, we built a system that manages the electricity of an aquarium.","If the power goes out, it first keeps running what protects the fish.","I wrote all the programs: the electronic board, the control screen and the server.","You can try the control screen in your browser."]},
+ "ugv-ia":{fr:["J'ai construit seul un petit véhicule piloté par une intelligence artificielle.","Il repère des objets sur des images, sait où il se trouve et choisit son chemin.","Un humain valide toujours chaque décision.","Vous pouvez essayer trois démos dans votre navigateur."],
+        en:["I built, on my own, a small vehicle driven by artificial intelligence.","It spots objects in images, knows where it is and chooses its path.","A human always validates every decision.","You can try three demos in your browser."]},
+ index:{fr:["Je m'appelle Mathieu. Je suis étudiant ingénieur.","Je conçois des outils pour des équipes de recherche et je mène les projets qui les font vivre.","Je sais faire deux choses : créer des outils web et mener des projets.","Choisissez la page qui vous intéresse."],
+        en:["My name is Mathieu. I am an engineering student.","I design tools for research teams and lead the projects that bring them to life.","I can do two things: build web tools and run projects.","Pick the page you are interested in."]},
+ developpement:{fr:["Je crée des outils pour des personnes qui ne sont pas informaticiennes.","J'écoute d'abord leur besoin. Ensuite je construis un outil simple et sûr.","La démo montre un exemple : on retrouve les parts de trois courbes mélangées.","J'ai aussi travaillé sur un véhicule qui se conduit grâce à l'intelligence artificielle."],
+        en:["I build tools for people who are not computer specialists.","I listen to their need first. Then I build a simple and safe tool.","The demo shows an example: we find the share of three mixed curves.","I also worked on a vehicle that drives itself using artificial intelligence."]},
+ projet:{fr:["Je mène des projets du début à la fin.","D'abord, je comprends le besoin. Ensuite, je planifie le travail.","Puis je suis l'avancement avec l'équipe.","À la fin, je livre l'outil et j'aide à l'utiliser."],
+        en:["I run projects from start to finish.","First, I understand the need. Then, I plan the work.","Then I follow progress with the team.","At the end, I deliver the tool and help people use it."]}};
+var HELP={
+ "rheanova":{fr:["Le serveur choisi peut gérer 25 fois plus d'aquariums que prévu.","Un peu plus d'une seconde et demie pour tout remettre en place.","Cinq séries de tests sur le serveur.","Cinq écrans dans l'interface."],
+        en:["The chosen server can handle 25 times more aquariums than planned.","A little over one and a half seconds to put everything back.","Five series of tests on the server.","Five screens in the interface."]},
+ "ugv-ia":{fr:["Le système est sûr de sa réponse environ 9 fois sur 10.","L'erreur est environ 3 fois plus petite.","Huit drones se déplacent ensemble.","340 décisions ont été enregistrées et vérifiées."],
+        en:["The system is sure of its answer about 9 times out of 10.","The error is about 3 times smaller.","Eight vehicles move together.","340 decisions were logged and checked."]},
+ index:{fr:["L'erreur est un peu plus de 2 fois plus petite qu'avant.","Le système est sûr de sa réponse environ 9 fois sur 10.","Environ 4 fois moins de pas que l'agent au hasard.","Deux laboratoires différents, depuis 2022."],
+        en:["The error is a bit more than 2 times smaller than before.","The system is sure of its answer about 9 times out of 10.","About 4 times fewer steps than the random agent.","Two different laboratories, since 2022."]},
+ developpement:{fr:["L'erreur est un peu plus de 2 fois plus petite qu'avant.","Le système est sûr de sa réponse environ 9 fois sur 10.","Environ 4 fois moins de pas que l'agent au hasard.","Huit langages de programmation ou de mise en page."],
+        en:["The error is a bit more than 2 times smaller than before.","The system is sure of its answer about 9 times out of 10.","About 4 times fewer steps than the random agent.","Eight programming or layout languages."]},
+ projet:{fr:["Six étapes, toutes conçues par une seule personne.","L'erreur est un peu plus de 2 fois plus petite qu'avant.","Deux laboratoires différents, depuis 2022.","Un seul outil, livré à ses utilisateurs."],
+        en:["Six stages, all designed by one person.","The error is a bit more than 2 times smaller than before.","Two different laboratories, since 2022.","One single tool, delivered to its users."]}};
+var PRESETS={
+ dyslexia:{font:"readable",space:"on",tint:"cream",calm:"on",ruler:"on",fs:"115"},
+ dyscalculia:{nums:"on",font:"readable",fs:"115",calm:"on"},
+ dyspraxia:{big:"on",motion:"on",fs:"115",space:"on"},
+ dysphasia:{simple:"on",font:"lexend",space:"on",calm:"on",fs:"115"},
+ attention:{focus:"on",motion:"on",ruler:"on",simple:"on",calm:"on"}};
+var ATTR=["theme","contrast","font","space","motion","tint","calm","nums","simple","big","focus"];
+var H=document.documentElement;
+var L=function(){return H.lang==="en"?"en":"fr";};
+var tx=function(k){return T[L()][k];};
+var prefs={};try{prefs=JSON.parse(localStorage.getItem("a11y")||"{}");}catch(e){}
+function save(){try{localStorage.setItem("a11y",JSON.stringify(prefs));}catch(e){}}
+function apply(){
+  if(prefs.fs)H.style.fontSize=prefs.fs+"%";else H.style.removeProperty("font-size");
+  ATTR.forEach(function(k){if(prefs[k])H.setAttribute("data-"+k,prefs[k]);else H.removeAttribute("data-"+k);});
+  ruler.hidden=!prefs.ruler;
+  document.querySelectorAll("main > section[id]").forEach(function(s){if(!prefs.focus)s.classList.remove("dim");});
+  if(prefs.focus&&currentId)dimOthers(currentId);
+}
+var ICON_TOC='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h8"/></svg>';
+var ICON_A11Y='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="3" r="1.4"/><path d="M3 5.5l5 1.2 5-1.2M8 6.7V10M5.5 14.5L8 10l2.5 4.5"/></svg>';
+var skip=document.createElement("a");skip.className="skip";skip.href="#top";document.body.insertBefore(skip,document.body.firstChild);
+var header=document.querySelector("header.top"),nav=header.querySelector("nav");
+var wrap=document.createElement("div");wrap.className="dockwrap";wrap.style.cssText="display:flex;gap:8px;align-items:center";
+function mk(id,icon){var b=document.createElement("button");b.type="button";b.className="dockbtn";b.id=id+"-btn";b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls",id+"-panel");b.innerHTML=icon+'<span class="lbl"></span>';
+ var p=document.createElement("div");p.className="panel2";p.id=id+"-panel";p.hidden=true;p.setAttribute("role","region");return [b,p];}
+var tocP=mk("toc",ICON_TOC),axP=mk("ax",ICON_A11Y);
+wrap.appendChild(tocP[0]);wrap.appendChild(axP[0]);
+header.appendChild(tocP[1]);header.appendChild(axP[1]);
+nav.parentNode.insertBefore(wrap,nav.nextSibling);
+var bar=document.createElement("div");bar.className="progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
+var ruler=document.createElement("div");ruler.className="ruler";ruler.hidden=true;ruler.setAttribute("aria-hidden","true");document.body.appendChild(ruler);
+function moveRuler(y){ruler.style.top=Math.max(0,y-28)+"px";}
+moveRuler(window.innerHeight/2);
+document.addEventListener("mousemove",function(e){if(prefs.ruler)moveRuler(e.clientY);});
+document.addEventListener("touchmove",function(e){if(prefs.ruler&&e.touches[0])moveRuler(e.touches[0].clientY);},{passive:true});
+document.addEventListener("keydown",function(e){if(prefs.ruler&&(e.key==="ArrowDown"||e.key==="ArrowUp")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){var y=parseFloat(ruler.style.top||0)+28+(e.key==="ArrowDown"?30:-30);moveRuler(y);}});
+var up=document.createElement("button");up.type="button";up.className="totop";up.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M4 9l6-6 6 6"/></svg>';document.body.appendChild(up);
+up.onclick=function(){window.scrollTo({top:0});var t=document.getElementById("top");if(t){t.setAttribute("tabindex","-1");t.focus({preventScroll:true});}};
+/* contenu d'aide injecté */
+function injectHelp(){
+  var main=document.querySelector("main");
+  var b=document.getElementById("brief");
+  if(!b){b=document.createElement("aside");b.id="brief";b.className="brief";b.setAttribute("aria-labelledby","brief-t");var first=main.querySelector(":scope > section");main.insertBefore(b,first);}
+  b.innerHTML='<h2 id="brief-t">'+tx("brief_t")+'</h2><ul>'+BRIEF[PAGE][L()].map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>';
+  document.querySelectorAll(".proof > div").forEach(function(d,i){var h=d.querySelector(".help");if(!h){h=document.createElement("small");h.className="help";d.appendChild(h);}h.textContent=""+(HELP[PAGE][L()][i]||"");});
+}
+function sections(){var out=[];document.querySelectorAll("main > section[id]").forEach(function(s){var h=s.querySelector("h2")||s.querySelector(".label");if(h&&h.textContent.trim())out.push({id:s.id,label:h.textContent.trim()});});return out;}
+function buildToc(){
+  var p=tocP[1],cur=location.pathname.split("/").pop()||"index.html";
+  var items='<li><a class="tl" href="#top" data-t="top">'+tx("top")+'</a></li>'+sections().map(function(s){return '<li><a class="tl" href="#'+s.id+'" data-t="'+s.id+'">'+s.label.replace(/</g,"&lt;")+'</a></li>';}).join("");
+  var pages=[["index.html","p_home"],["developpement.html","p_dev"],["projet.html","p_pm"],["ugv-ia.html","p_ugv"],["rheanova.html","p_rh"]].map(function(x){var c=(cur===x[0]||(cur===""&&x[0]==="index.html"))?' aria-current="page"':'';return '<li><a class="tl" href="'+x[0]+'"'+c+'>'+tx(x[1])+'</a></li>';}).join("");
+  p.innerHTML='<h2>'+tx("toc_t")+'</h2><nav aria-label="'+tx("toc_t")+'"><ol>'+items+'</ol></nav><div class="sep"></div><p class="sub">'+tx("pages")+'</p><ul>'+pages+'</ul>';
+  p.setAttribute("aria-label",tx("toc_t"));
+  p.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(){close(tocP);});});
+  spy();
+}
+function seg(key,opts,label){return '<div class="opt" role="group" aria-label="'+label+'"><span>'+label+'</span><div class="seg">'+opts.map(function(o){var on=(prefs[key]||"")===o[0];return '<button type="button" data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+on+'"'+(o[2]?' aria-label="'+o[2]+'"':'')+'>'+o[1]+'</button>';}).join("")+'</div></div>';}
+function tog(key,label){var on=prefs[key]==="on";return '<div class="opt row"><span id="lb-'+key+'">'+label+'</span><button type="button" class="tog" data-k="'+key+'" data-tv="on" aria-pressed="'+on+'" aria-labelledby="lb-'+key+'">'+(on?tx("on"):tx("off"))+'</button></div>';}
+function buildAx(){
+  var p=axP[1];
+  var prof=["dyslexia","dyscalculia","dyspraxia","dysphasia","attention"].map(function(k){return '<button type="button" data-profile="'+k+'" aria-pressed="'+(prefs.profile===k)+'">'+tx("pr_"+k)+'</button>';}).join("");
+  p.innerHTML='<h2>'+tx("a11y_t")+'</h2>'+
+   '<div class="opt" role="group" aria-label="'+tx("g_profile")+'"><span>'+tx("g_profile")+'</span><p class="hint">'+tx("g_profile_n")+'</p><div class="seg">'+prof+'</div></div>'+
+   '<p class="sub">'+tx("g_read")+'</p>'+
+   seg("fs",[["",tx("s_small"),tx("s_t1")],["115",tx("s_mid"),tx("s_t2")],["130",tx("s_big"),tx("s_t3")]],tx("size"))+
+   seg("font",[["",tx("f_std")],["readable",tx("f_atk")],["lexend",tx("f_lex")]],tx("font"))+
+   seg("tint",[["",tx("tn_none")],["cream",tx("tn_cream")],["blue",tx("tn_blue")],["green",tx("tn_green")]],tx("tint"))+
+   tog("space",tx("space"))+tog("calm",tx("calm"))+tog("ruler",tx("ruler"))+tog("simple",tx("simple"))+
+   '<p class="sub">'+tx("g_num")+'</p>'+tog("nums",tx("nums"))+
+   '<p class="sub">'+tx("g_motor")+'</p>'+tog("big",tx("big"))+tog("focus",tx("focus"))+tog("motion",tx("motion"))+
+   '<p class="sub">'+tx("theme")+'</p>'+
+   seg("theme",[["",tx("t_auto")],["light",tx("t_light")],["dark",tx("t_dark")]],tx("theme"))+tog("contrast",tx("contrast"))+
+   '<button type="button" class="tog reset" id="ax-reset" style="width:100%;margin-top:10px">'+tx("reset")+'</button>';
+  p.setAttribute("aria-label",tx("a11y_t"));
+  p.querySelectorAll("button[data-k]").forEach(function(b){b.addEventListener("click",function(){
+    var k=b.dataset.k;delete prefs.profile;
+    if(b.dataset.tv!==undefined){if(prefs[k]===b.dataset.tv)delete prefs[k];else prefs[k]=b.dataset.tv;}
+    else{if(b.dataset.v)prefs[k]=b.dataset.v;else delete prefs[k];}
+    commit(function(){var s='[data-k="'+k+'"]'+(b.dataset.tv!==undefined?'':'[data-v="'+b.dataset.v+'"]');var a=p.querySelector(s);if(a)a.focus();});});});
+  p.querySelectorAll("button[data-profile]").forEach(function(b){b.addEventListener("click",function(){
+    var k=b.dataset.profile,was=prefs.profile===k;prefs={};
+    if(!was){var pr=PRESETS[k];for(var x in pr)prefs[x]=pr[x];prefs.profile=k;}
+    commit(function(){var a=p.querySelector('[data-profile="'+k+'"]');if(a)a.focus();});});});
+  p.querySelector("#ax-reset").onclick=function(){prefs={};commit(function(){p.querySelector("#ax-reset").focus();});};
+  var sc=p.scrollTop;p.scrollTop=sc;
+}
+function commit(after){var sc=axP[1].scrollTop;save();apply();buildAx();axP[1].scrollTop=sc;if(after)after();}
+function labels(){
+  tocP[0].querySelector(".lbl").textContent=tx("toc");axP[0].querySelector(".lbl").textContent=tx("a11y");
+  tocP[0].setAttribute("aria-label",tx("toc"));axP[0].setAttribute("aria-label",tx("a11y"));
+  skip.textContent=tx("skip");up.setAttribute("aria-label",tx("totop"));
+}
+function close(x){x[1].hidden=true;x[0].setAttribute("aria-expanded","false");}
+function setHH(){document.documentElement.style.setProperty("--hh",header.getBoundingClientRect().bottom+"px");}
+window.addEventListener("resize",setHH);
+function toggle(x,y){setHH();var open=x[1].hidden;close(y);x[1].hidden=!open;x[0].setAttribute("aria-expanded",String(open));if(open&&x===tocP){var a=x[1].querySelector('a[aria-current="true"]')||x[1].querySelector("a");if(a)a.focus();}}
+tocP[0].onclick=function(){toggle(tocP,axP);};axP[0].onclick=function(){toggle(axP,tocP);};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){[tocP,axP].forEach(function(x){if(!x[1].hidden){close(x);x[0].focus();}});}});
+document.addEventListener("click",function(e){var path=e.composedPath?e.composedPath():[];[tocP,axP].forEach(function(x){if(!x[1].hidden&&path.indexOf(x[1])<0&&path.indexOf(x[0])<0)close(x);});});
+var io,currentId="top";
+function dimOthers(id){document.querySelectorAll("main > section[id]").forEach(function(s){s.classList.toggle("dim",!!(prefs.focus&&id!=="top"&&s.id!==id));});}
+function spy(){
+  if(io)io.disconnect();
+  if(!("IntersectionObserver" in window))return;
+  var set=function(id){currentId=id;tocP[1].querySelectorAll("a[data-t]").forEach(function(a){if(a.dataset.t===id)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});dimOthers(id);};
+  io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)set(en.target.id);});},{rootMargin:"-30% 0px -60% 0px"});
+  document.querySelectorAll("main > section[id]").forEach(function(s){io.observe(s);});
+  set("top");
+}
+function onScroll(){var d=document.documentElement,max=d.scrollHeight-d.clientHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";up.classList.toggle("show",window.scrollY>600);if(window.scrollY<50){currentId="top";tocP[1].querySelectorAll("a[data-t]").forEach(function(a){if(a.dataset.t==="top")a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});dimOthers("top");}}
+window.addEventListener("scroll",onScroll,{passive:true});
+function all(){labels();injectHelp();buildToc();buildAx();onScroll();}
+new MutationObserver(all).observe(H,{attributes:true,attributeFilter:["lang"]});
+apply();all();
+})();
+(function(){var e=document.querySelector(".enso");if(!e||!("IntersectionObserver" in window))return;
+var H=document.documentElement;if(H.hasAttribute("data-motion")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+e.classList.add("will");var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){e.classList.add("go");io.disconnect();}});},{threshold:.5});io.observe(e);})();
+(function(){
+var KJ={
+aiki:{fr:"合気 (aiki) : l'harmonie des énergies, principe de l'aïkido.",en:"合気 (aiki): blending of energies, the principle of aikido."},
+aikido:{fr:"合気道 (aikidō) : la voie de l'harmonie des énergies.",en:"合気道 (aikidō): the way of harmonising energies."},
+iaido:{fr:"居合道 (iaidō) : la voie de l'art de dégainer le sabre.",en:"居合道 (iaidō): the way of drawing the sword."},
+"do":{fr:"道 (dō) : la voie, la façon de progresser pas à pas.",en:"道 (dō): the way, a path of steady progress."},
+rei:{fr:"礼 (rei) : le salut, le respect.",en:"礼 (rei): the bow, respect."},
+waza:{fr:"技 (waza) : la technique, le savoir-faire.",en:"技 (waza): technique, skill."},
+dandori:{fr:"段取 (dandori) : préparer et organiser le déroulement d'un travail.",en:"段取 (dandori): preparing and organising how a job will unfold."},
+n1:{fr:"一 (ichi) : un.",en:"一 (ichi): one."},n2:{fr:"二 (ni) : deux.",en:"二 (ni): two."},n3:{fr:"三 (san) : trois.",en:"三 (san): three."},n4:{fr:"四 (yon) : quatre.",en:"四 (yon): four."}};
+var H=document.documentElement,tip=document.createElement("div"),cur=null;
+tip.className="kjtip";tip.setAttribute("role","tooltip");tip.hidden=true;document.body.appendChild(tip);
+function L(){return (H.lang||"fr").slice(0,2)==="en"?"en":"fr";}
+function txt(el){var d=KJ[el.dataset.kj];return d?d[L()]:"";}
+function prep(){document.querySelectorAll("[data-kj]").forEach(function(el){var t=txt(el);if(!t)return;
+ if(!el.closest("a")){el.setAttribute("tabindex","0");el.removeAttribute("aria-hidden");if(el.tagName.toLowerCase()!=="svg")el.setAttribute("role","img");el.setAttribute("aria-label",t);}
+ else{el.setAttribute("aria-hidden","true");}
+ if(el.tagName.toLowerCase()==="svg"){var ti=el.querySelector("title");if(ti){ti.removeAttribute("data-i18n");ti.textContent=t;}}});}
+function show(el){var t=txt(el);if(!t)return;cur=el;tip.textContent=t;tip.hidden=false;var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ var x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.top-h-10;if(y<8)y=r.bottom+10;tip.style.left=x+"px";tip.style.top=y+"px";}
+function hide(){cur=null;tip.hidden=true;}
+function tgt(e){return e.target.closest&&e.target.closest("[data-kj]");}
+document.addEventListener("mouseover",function(e){var t=tgt(e);if(t)show(t);});
+document.addEventListener("mouseout",function(e){if(tgt(e))hide();});
+document.addEventListener("focusin",function(e){var t=tgt(e);if(t)show(t);});
+document.addEventListener("focusout",function(e){if(tgt(e))hide();});
+document.addEventListener("click",function(e){var t=tgt(e);if(t&&!t.closest("a")){if(cur===t&&!tip.hidden)hide();else show(t);}else if(!t)hide();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});
+window.addEventListener("scroll",hide,{passive:true});
+new MutationObserver(function(){prep();hide();}).observe(H,{attributes:true,attributeFilter:["lang"]});
+prep();setTimeout(prep,500);
+})();
+</script>
+<script>
+/* lien CV : PDF dans la langue active */
+(function(){var h=document.documentElement;function up(){var l=(h.lang||"fr").slice(0,2)==="en"?"EN":"FR";document.querySelectorAll("a[data-cv]").forEach(function(a){a.href="cv/CV_Mathieu_Boutinon_"+a.dataset.cv+"_"+l+".pdf";a.setAttribute("data-umami-event","cv-"+a.dataset.cv.toLowerCase()+"-"+l.toLowerCase());});}
+new MutationObserver(up).observe(h,{attributes:true,attributeFilter:["lang"]});up();})();
+</script>
+</body>
+</html>
