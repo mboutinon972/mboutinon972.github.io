@@ -768,7 +768,7 @@ render();
 <script>
 (function(){
 var T={fr:{toc:"Sommaire",toc_t:"Sommaire de la page",a11y:"Accessibilité",a11y_t:"Réglages d'accessibilité",top:"Haut de page",pages:"Autres pages",
- p_home:"Accueil",p_dev:"Développement",p_pm:"Gestion de projet",size:"Taille du texte",theme:"Thème",t_auto:"Auto",t_light:"Clair",t_dark:"Sombre",
+ p_home:"Accueil",p_dev:"Développement",p_pm:"Gestion de projet",p_ugv:"Projet UGV-IA",size:"Taille du texte",theme:"Thème",t_auto:"Auto",t_light:"Clair",t_dark:"Sombre",
  contrast:"Contraste renforcé",space:"Espacement du texte élargi",motion:"Réduire les animations",on:"Activé",off:"Désactivé",reset:"Tout réinitialiser",skip:"Aller au contenu",totop:"Retour en haut",
  s_small:"A",s_mid:"A+",s_big:"A++",s_t1:"Texte normal",s_t2:"Texte agrandi",s_t3:"Texte très agrandi",
  g_profile:"Profils d'aide rapide",g_profile_n:"Ces profils règlent plusieurs options d'un coup. Vous pouvez ensuite les ajuster. Ce sont des aides générales, pas un réglage médical.",
@@ -778,7 +778,7 @@ var T={fr:{toc:"Sommaire",toc_t:"Sommaire de la page",a11y:"Accessibilité",a11y
  g_num:"Chiffres",nums:"Expliquer les chiffres en mots",g_motor:"Gestes et attention",big:"Grandes zones cliquables",focus:"Mode concentration (masque les décors, atténue le reste)",
  brief_t:"En bref, en phrases simples",num_t:"En mots"},
  en:{toc:"Contents",toc_t:"Page contents",a11y:"Accessibility",a11y_t:"Accessibility settings",top:"Top of page",pages:"Other pages",
- p_home:"Home",p_dev:"Development",p_pm:"Project management",size:"Text size",theme:"Theme",t_auto:"Auto",t_light:"Light",t_dark:"Dark",
+ p_home:"Home",p_dev:"Development",p_pm:"Project management",p_ugv:"UGV-IA project",size:"Text size",theme:"Theme",t_auto:"Auto",t_light:"Light",t_dark:"Dark",
  contrast:"High contrast",space:"Wider text spacing",motion:"Reduce animations",on:"On",off:"Off",reset:"Reset everything",skip:"Skip to content",totop:"Back to top",
  s_small:"A",s_mid:"A+",s_big:"A++",s_t1:"Normal text",s_t2:"Larger text",s_t3:"Much larger text",
  g_profile:"Quick help profiles",g_profile_n:"These profiles set several options at once. You can then adjust them. They are general aids, not a medical setting.",
@@ -788,8 +788,10 @@ var T={fr:{toc:"Sommaire",toc_t:"Sommaire de la page",a11y:"Accessibilité",a11y
  g_num:"Numbers",nums:"Explain numbers in words",g_motor:"Gestures and attention",big:"Large click targets",focus:"Focus mode (hides decoration, dims the rest)",
  brief_t:"In short, in plain sentences",num_t:"In words"}};
 var PAGE=(location.pathname.split("/").pop()||"index.html").replace(".html","");
-if(["index","projet","developpement"].indexOf(PAGE)<0)PAGE=document.querySelector("#demo")?"developpement":(document.querySelector("#demarche")?"projet":"index");
+if(["index","projet","developpement","ugv-ia"].indexOf(PAGE)<0)PAGE=document.querySelector("#demo")?"developpement":(document.querySelector("#demarche")?"projet":"index");
 var BRIEF={
+ "ugv-ia":{fr:["J'ai construit seul un petit véhicule piloté par une intelligence artificielle.","Il repère des objets sur des images, sait où il se trouve et choisit son chemin.","Un humain valide toujours chaque décision.","Vous pouvez essayer trois démos dans votre navigateur."],
+        en:["I built, on my own, a small vehicle driven by artificial intelligence.","It spots objects in images, knows where it is and chooses its path.","A human always validates every decision.","You can try three demos in your browser."]},
  index:{fr:["Je m'appelle Mathieu. Je suis étudiant ingénieur.","Je conçois des outils pour des équipes de recherche et je mène les projets qui les font vivre.","Je sais faire deux choses : créer des outils web et mener des projets.","Choisissez la page qui vous intéresse."],
         en:["My name is Mathieu. I am an engineering student.","I design tools for research teams and lead the projects that bring them to life.","I can do two things: build web tools and run projects.","Pick the page you are interested in."]},
  developpement:{fr:["Je crée des outils pour des personnes qui ne sont pas informaticiennes.","J'écoute d'abord leur besoin. Ensuite je construis un outil simple et sûr.","La démo montre un exemple : on retrouve les parts de trois courbes mélangées.","J'ai aussi travaillé sur un véhicule qui se conduit grâce à l'intelligence artificielle."],
@@ -797,12 +799,14 @@ var BRIEF={
  projet:{fr:["Je mène des projets du début à la fin.","D'abord, je comprends le besoin. Ensuite, je planifie le travail.","Puis je suis l'avancement avec l'équipe.","À la fin, je livre l'outil et j'aide à l'utiliser."],
         en:["I run projects from start to finish.","First, I understand the need. Then, I plan the work.","Then I follow progress with the team.","At the end, I deliver the tool and help people use it."]}};
 var HELP={
+ "ugv-ia":{fr:["Le système est sûr de sa réponse environ 9 fois sur 10.","L'erreur est environ 3 fois plus petite.","Huit drones se déplacent ensemble.","340 décisions ont été enregistrées et vérifiées."],
+        en:["The system is sure of its answer about 9 times out of 10.","The error is about 3 times smaller.","Eight vehicles move together.","340 decisions were logged and checked."]},
  index:{fr:["L'erreur est un peu plus de 2 fois plus petite qu'avant.","Le système est sûr de sa réponse environ 9 fois sur 10.","Environ 4 fois moins de pas que l'agent au hasard.","Deux laboratoires différents, depuis 2022."],
         en:["The error is a bit more than 2 times smaller than before.","The system is sure of its answer about 9 times out of 10.","About 4 times fewer steps than the random agent.","Two different laboratories, since 2022."]},
  developpement:{fr:["L'erreur est un peu plus de 2 fois plus petite qu'avant.","Le système est sûr de sa réponse environ 9 fois sur 10.","Environ 4 fois moins de pas que l'agent au hasard.","Huit langages de programmation ou de mise en page."],
         en:["The error is a bit more than 2 times smaller than before.","The system is sure of its answer about 9 times out of 10.","About 4 times fewer steps than the random agent.","Eight programming or layout languages."]},
- projet:{fr:["Cinq personnes ont travaillé ensemble.","L'erreur est un peu plus de 2 fois plus petite qu'avant.","Deux laboratoires différents, depuis 2022.","Un seul outil, livré à ses utilisateurs."],
-        en:["Five people worked together.","The error is a bit more than 2 times smaller than before.","Two different laboratories, since 2022.","One single tool, delivered to its users."]}};
+ projet:{fr:["Six étapes, toutes conçues par une seule personne.","L'erreur est un peu plus de 2 fois plus petite qu'avant.","Deux laboratoires différents, depuis 2022.","Un seul outil, livré à ses utilisateurs."],
+        en:["Six stages, all designed by one person.","The error is a bit more than 2 times smaller than before.","Two different laboratories, since 2022.","One single tool, delivered to its users."]}};
 var PRESETS={
  dyslexia:{font:"readable",space:"on",tint:"cream",calm:"on",ruler:"on",fs:"115"},
  dyscalculia:{nums:"on",font:"readable",fs:"115",calm:"on"},
@@ -854,7 +858,7 @@ function sections(){var out=[];document.querySelectorAll("main > section[id]").f
 function buildToc(){
   var p=tocP[1],cur=location.pathname.split("/").pop()||"index.html";
   var items='<li><a class="tl" href="#top" data-t="top">'+tx("top")+'</a></li>'+sections().map(function(s){return '<li><a class="tl" href="#'+s.id+'" data-t="'+s.id+'">'+s.label.replace(/</g,"&lt;")+'</a></li>';}).join("");
-  var pages=[["index.html","p_home"],["developpement.html","p_dev"],["projet.html","p_pm"]].map(function(x){var c=(cur===x[0]||(cur===""&&x[0]==="index.html"))?' aria-current="page"':'';return '<li><a class="tl" href="'+x[0]+'"'+c+'>'+tx(x[1])+'</a></li>';}).join("");
+  var pages=[["index.html","p_home"],["developpement.html","p_dev"],["projet.html","p_pm"],["ugv-ia.html","p_ugv"]].map(function(x){var c=(cur===x[0]||(cur===""&&x[0]==="index.html"))?' aria-current="page"':'';return '<li><a class="tl" href="'+x[0]+'"'+c+'>'+tx(x[1])+'</a></li>';}).join("");
   p.innerHTML='<h2>'+tx("toc_t")+'</h2><nav aria-label="'+tx("toc_t")+'"><ol>'+items+'</ol></nav><div class="sep"></div><p class="sub">'+tx("pages")+'</p><ul>'+pages+'</ul>';
   p.setAttribute("aria-label",tx("toc_t"));
   p.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(){close(tocP);});});

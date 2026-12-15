@@ -1,399 +1,1177 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UGV-IA · Mathieu Boutinon</title>
-<meta name="claude:search" content="Page d'étude de cas de portfolio sur UGV-IA, un drone terrestre piloté par IA avec un opérateur humain dans la boucle. On y lit la chaîne en six étapes, les résultats mesurés, le rôle de l'auteur et les limites, et on lance trois démos jouables : console de mission en pilote auto, vision YOLO avant et après fine-tuning, jeu de combat où l'IA joue. Style feuille de mesure d'ingénieur, encre marine et orange, en français et en anglais.">
-<meta name="description" content="UGV-IA : drone terrestre piloté par IA, avec l'humain dans la boucle. Projet conçu, codé et présenté par Mathieu Boutinon.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&display=swap&text=%E4%B8%80%E4%B8%89%E4%BA%8C%E5%8F%96%E5%90%88%E5%9B%9B%E5%B1%85%E6%8A%80%E6%AE%B5%E6%B0%97%E7%A4%BC%E9%81%93">
 <style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#F2F5FB,#0A1230);--surface:light-dark(#FFFFFF,#101C48);--ink:light-dark(#0E1B3D,#E8EDFF);
-  --muted:light-dark(#44506E,#AAB6DD);--line:light-dark(#C5CDE0,#2B3B7A);--grid:light-dark(rgba(35,56,216,.075),rgba(142,162,255,.09));
-  --c1:light-dark(#1B3A8C,#8EA2FF);--c2:light-dark(#C93E06,#FF8A4C);--soft:light-dark(#E1E6FB,#17265E);
-  --ok:light-dark(#1F7A3D,#6FD98F);--sim:light-dark(#8A5A00,#F0B04A);
-  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--body);overflow-x:clip;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
-.wrap{max-width:1240px;margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
-a{color:var(--c1)}
-:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
-h1,h2,h3{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.98;margin:0;text-wrap:balance}
-h2{font-size:clamp(2rem,4.2vw,3rem)}
-h3{font-size:1.45rem;line-height:1.05}
+/* Layout: texte aligné à gauche, démo spectrale comme pièce centrale, sections sobres séparées par des filets. */
+:root{
+  --bg:#F3F7F7; --surface:#FFFFFF; --fg:#0E1A22; --muted:#46565F; --line:#D3DDE1;
+  --accent:#0A6F68; --accent-fg:#FFFFFF; --accent-soft:#DDF0EE;
+  --c1:#0A6F68; --c2:#B05F00; --c3:#B83A0A;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1318; --surface:#111C23; --fg:#E6EEF1; --muted:#9DB0BA; --line:#22343E;
+    --accent:#46C9BC; --accent-fg:#04211E; --accent-soft:#12302F;
+    --c1:#46C9BC; --c2:#F0B04A; --c3:#FF8F6B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1318; --surface:#111C23; --fg:#E6EEF1; --muted:#9DB0BA; --line:#22343E;
+  --accent:#46C9BC; --accent-fg:#04211E; --accent-soft:#12302F;
+  --c1:#46C9BC; --c2:#F0B04A; --c3:#FF8F6B; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.6;padding-inline:clamp(16px,4vw,48px);padding-block:0 48px}
+.wrap{max-width:1120px;margin-inline:auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.01em}
+h3{font-size:1.15rem}
 p{margin:0}
-header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--ink)}
-@media(max-width:700px){header{position:static}}
-header .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:12px}
-.brand{font-family:var(--display);font-weight:800;font-size:1.45rem;text-transform:uppercase;color:var(--ink);text-decoration:none;display:inline-flex;gap:10px;align-items:center}
-.brand i{width:20px;height:20px;background:linear-gradient(var(--c1) 0 30%,transparent 30% 35%,var(--c2) 35% 65%,transparent 65% 70%,var(--c1) 70%)}
-nav{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
-nav a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:2px solid transparent;padding-block:8px}
-nav a:hover{border-bottom-color:var(--c2)}
-.lang{display:flex;gap:4px}
-.lang button{font:700 .85rem var(--body);background:transparent;color:var(--ink);border:2px solid var(--ink);padding:0 10px;min-height:36px;min-width:44px;cursor:pointer}
-.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.label{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
-.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(24px,4vw,48px);align-items:center;padding-block:clamp(32px,6vw,64px)}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
-.hero .txt{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
-.kicker{font-weight:700;color:var(--c2)}
-.hero h1{font-size:clamp(4rem,12vw,8.5rem);line-height:.86;letter-spacing:-.005em}
-.lead{font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.45;font-weight:500;max-width:34em}
-.credit{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);border-top:3px solid var(--ink);width:100%}
-.credit dt,.credit dd{margin:0;padding:9px 14px 9px 0;border-bottom:2px solid var(--line)}
-.credit dt{font-weight:700;padding-right:22px}
-.credit dd strong{color:var(--c2)}
-.shot{margin:0;background:var(--surface);border:3px solid var(--ink);padding:10px;cursor:zoom-in;position:relative}
-.shot img{display:block;width:100%;height:auto;aspect-ratio:16/9}
-.shot figcaption{font-size:.9rem;color:var(--muted);padding:10px 4px 2px}
-.shot button{all:unset;display:block;cursor:zoom-in}
-.shot button:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;padding-block:20px}
+.brand{font-family:var(--font-display);font-weight:700;font-size:1.15rem;color:var(--fg);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+nav a{color:var(--muted);text-decoration:none;font-size:.95rem;padding-block:4px}
+nav a:hover{color:var(--fg)}
+.lang{display:flex;gap:4px;margin-left:8px}
+.lang button{font:inherit;font-family:var(--font-mono);font-size:.8rem;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 
-section{border-top:3px solid var(--ink);padding-block:44px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
-@media(min-width:980px){section{grid-template-columns:minmax(220px,.28fr) minmax(0,1fr);column-gap:48px}section>h2{grid-column:1}section>*:not(h2){grid-column:2}}
-section>h2::after{content:"";display:block;width:84px;height:10px;margin-top:12px;background:var(--c2)}
-.intro{color:var(--muted);max-width:60ch;font-size:1.05rem}
-
-.proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px}
-@media(max-width:1180px){.proof{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.proof div{display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--line);padding-top:12px}
-.num{font-family:var(--display);font-weight:800;font-size:clamp(2.8rem,4.6vw,3.8rem);line-height:.9;white-space:nowrap}
-.proof div:first-child .num{color:var(--c2)}
-.proof small{color:var(--muted);font-size:.97rem;line-height:1.4}
-
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--ink);border:3px solid var(--ink)}
-@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
-.step{background:var(--surface);padding:20px;display:flex;flex-direction:column;gap:8px}
-.step .n{display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;color:var(--c2)}
-.tag{font:700 .78rem var(--body);border:2px solid currentColor;padding:1px 8px;line-height:1.5}
-.t-real{color:var(--ok)}.t-sim{color:var(--sim)}.t-demo{color:var(--c1)}
-.step p{color:var(--muted)}
-.step .how{margin-top:auto;padding-top:10px;border-top:2px solid var(--line);font-size:.9rem;font-weight:600;color:var(--ink)}
-.loop{border:3px dashed var(--c2);padding:14px 18px;font-weight:600}
-.loop b{color:var(--c2)}
-
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-@media(max-width:700px){.cards{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--surface);border:3px solid var(--ink);padding:22px;display:flex;flex-direction:column;gap:10px}
-.card h3{padding-bottom:10px;border-bottom:3px solid var(--c2)}
-.card p,.card li{color:var(--muted)}
-.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
-.tags span{background:var(--soft);font-weight:600;font-size:.84rem;padding:2px 9px}
-
-.demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-@media(max-width:1100px){.demos{grid-template-columns:minmax(0,1fr)}.demo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);column-gap:22px}.demo .thumb{grid-row:span 3}}
-@media(max-width:640px){.demo{display:flex}}
-.thumb{display:block;border:2px solid var(--ink);margin:-6px -6px 6px;overflow:hidden}
-.thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;transition:transform .3s}
-.thumb:hover img{transform:scale(1.03)}
-.demo .actions{margin-top:auto;padding-top:6px}
-@media(prefers-reduced-motion:reduce){.thumb img{transition:none}}
-.bars{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:3px solid var(--ink);padding:20px}
-.bars h3{font-size:1.3rem}
-.bar{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 58px;gap:12px;align-items:center;font-weight:600}
-.bar .tr{height:18px;background:var(--soft)}
-.bar .tr i{display:block;height:100%;background:var(--c1)}
-.bar.alt .tr i{background:var(--c2)}
-.bar output{font-variant-numeric:tabular-nums;text-align:right}
-@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 52px}.bar .tr{grid-column:1/-1;grid-row:2}}
-.note{font-size:.92rem;color:var(--muted)}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;background:var(--surface);border:3px solid var(--ink)}
-th,td{padding:10px 12px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
-th{font-weight:700;background:var(--soft)}
-td:last-child{font-weight:700;white-space:nowrap}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
-.lim{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.lim li{padding:10px 0 10px 28px;border-bottom:2px solid var(--line);position:relative}
-.lim li::before{content:"!";position:absolute;left:4px;font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.2;color:var(--c2)}
-.lim.no li::before{content:"×"}
-.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px;border-top:3px solid var(--ink)}
-.skills div{padding:16px 0;border-bottom:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.skills p{color:var(--muted)}
+.hero{padding-block:48px 56px;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
+.hero h1{font-size:clamp(2.3rem,6.4vw,4.4rem);letter-spacing:-.025em;max-width:16ch}
+.lead{font-size:clamp(1.05rem,2vw,1.25rem);max-width:56ch;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;background:var(--accent-soft);color:var(--fg);padding:6px 12px;border-radius:999px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
-.btn{font:700 1rem var(--body);padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;border:2px solid var(--ink);color:var(--ink);text-decoration:none;background:transparent;cursor:pointer}
-.btn.primary{background:var(--ink);color:var(--bg)}
+.btn{font:inherit;font-weight:500;padding:10px 18px;border-radius:6px;border:1px solid var(--accent);text-decoration:none;cursor:pointer;display:inline-block}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.ghost{background:transparent;color:var(--accent)}
+
+section{border-top:1px solid var(--line);padding-block:48px;display:flex;flex-direction:column;gap:28px}
+.intro{max-width:62ch;color:var(--muted)}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px}
+.step{border-top:2px solid var(--fg);padding-top:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.step .mono{color:var(--muted);font-size:.85rem}
+
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.demo{grid-template-columns:minmax(0,1fr)}}
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;min-width:0}
+.chartbox svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted);padding:8px 4px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.panel{display:flex;flex-direction:column;gap:18px;min-width:0}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--muted);font-size:.8rem}
+.note{font-size:.88rem;color:var(--muted);max-width:60ch}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card p{color:var(--muted);font-size:.96rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tags span{font-family:var(--font-mono);font-size:.74rem;border:1px solid var(--line);border-radius:4px;padding:1px 7px;color:var(--muted)}
+
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.skills div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.skills p{color:var(--muted)}
+
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.timeline li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding-block:14px;border-bottom:1px solid var(--line)}
+.timeline .mono{color:var(--muted);font-size:.9rem}
+@media (max-width:520px){.timeline li{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+.contact{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.mail{font-family:var(--font-mono);font-size:1.1rem;word-break:break-all;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px;user-select:all}
+.status{min-height:1.4em;color:var(--muted);font-size:.9rem}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Signature : trois bandes spectrales (teal, ambre, vermillon) reprises partout */
+.bandline{height:4px;width:96px;border-radius:2px;background:linear-gradient(90deg,var(--c1) 0 33.3%,var(--c2) 33.3% 66.6%,var(--c3) 66.6%)}
+.hero2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:48px 56px}
+@media (max-width:900px){.hero2{grid-template-columns:minmax(0,1fr)}}
+.hero2 .txt{display:flex;flex-direction:column;gap:22px;align-items:flex-start;min-width:0}
+.hero2 h1{font-size:clamp(2.4rem,6vw,4.2rem);letter-spacing:-.03em}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption,.figcap{font-size:.85rem;color:var(--muted);padding:10px 4px 0}
+.fig text,svg text{font-family:var(--font-body)}
+.t-muted{fill:var(--muted)}.t-fg{fill:var(--fg)}.t-mono{font-family:var(--font-mono)}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;border-block:1px solid var(--line);padding-block:0}
+.proof div{padding:22px 20px 22px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.proof .num{font-family:var(--font-display);font-weight:700;font-size:clamp(2rem,4.6vw,3rem);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.proof .n1{color:var(--c1)}.proof .n2{color:var(--c2)}.proof .n3{color:var(--c3)}
+.proof small{color:var(--muted);font-size:.9rem;line-height:1.4}
+section.proofsec{padding-block:0;border-top:none}
+.path.dev{border-top:4px solid var(--c1)}.path.pm{border-top:4px solid var(--c2)}
+.path .mini{margin-block:2px}
+.figs{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.out{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.step .out{margin-top:6px}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted);padding:8px 4px 0}
+.legend2 span{display:inline-flex;align-items:center;gap:6px}
+@media (prefers-reduced-motion:no-preference){
+ .draw path.band{stroke-dasharray:900;stroke-dashoffset:900;animation:dr 1.6s ease-out forwards}
+ .draw path.b2{animation-delay:.25s}.draw path.b3{animation-delay:.5s}.draw path.sum{animation-delay:.8s}
+ @keyframes dr{to{stroke-dashoffset:0}}
+}
+
+/* ===== Identité : feuille de mesure d'ingénieur (papier millimétré, encre marine, trois bandes) ===== */
+:root{
+  --bg:#F2F5FB; --surface:#FFFFFF; --fg:#0E1B3D; --muted:#44506E; --line:#C5CDE0; --grid:rgba(35,56,216,.075);
+  --accent:#1B3A8C; --accent-fg:#FFFFFF; --accent-soft:#E1E6FB;
+  --c1:#1B3A8C; --c2:#E5490B; --c3:#4B5FE0;
+  --font-display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --font-body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  --font-mono:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1230; --surface:#101C48; --fg:#E8EDFF; --muted:#AAB6DD; --line:#2B3B7A; --grid:rgba(142,162,255,.09);
+  --accent:#8EA2FF; --accent-fg:#0A1230; --accent-soft:#17265E; --c1:#8EA2FF; --c2:#FF8A4C; --c3:#A9B5FF;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1230; --surface:#101C48; --fg:#E8EDFF; --muted:#AAB6DD; --line:#2B3B7A; --grid:rgba(142,162,255,.09);
+  --accent:#8EA2FF; --accent-fg:#0A1230; --accent-soft:#17265E; --c1:#8EA2FF; --c2:#FF8A4C; --c3:#A9B5FF;color-scheme:dark}
+body{font-family:var(--font-body);font-size:1.0625rem;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
+h1,h2,h3{font-family:var(--font-display);font-weight:800;text-transform:uppercase;letter-spacing:.005em;line-height:.95}
+h1{font-size:clamp(3.4rem,11vw,9rem);letter-spacing:-.005em}
+h2{font-size:clamp(2rem,4.4vw,3.2rem)}
+h3{font-size:1.45rem;line-height:1.05}
+.lead{font-size:clamp(1.15rem,2.2vw,1.45rem);line-height:1.5;color:var(--fg);max-width:34em}
+.label{font-family:var(--font-body);font-size:1rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--fg)}
+.mono{font-variant-numeric:tabular-nums}
+/* en-tête */
+header.top{border-bottom:3px solid var(--fg)}
+.brand{display:inline-flex;align-items:center;gap:12px;font-family:var(--font-display);font-weight:800;font-size:1.5rem;text-transform:uppercase;letter-spacing:.02em}
+.brand::before{content:"";width:22px;height:22px;background:linear-gradient(var(--c1) 0 30%,transparent 30% 35%,var(--c2) 35% 65%,transparent 65% 70%,var(--c3) 70%);display:inline-block}
+nav a{font-weight:600;color:var(--fg);text-decoration:none;border-bottom:2px solid transparent}
+nav a:hover{border-bottom-color:var(--c2)}
+.lang button,.dockbtn,.seg button,.tog,.btn,.panel2,.chartbox,.card,.fig,.chip,.mail,.brief,.path,.totop{border-radius:0}
+.lang button{color:var(--fg);border:2px solid var(--fg);font-family:var(--font-body);font-weight:700}
+.lang button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn{border:2px solid var(--fg);font-weight:700;color:var(--fg)}
+.btn.primary{background:var(--fg);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--fg)}
 .btn:hover{background:var(--c2);border-color:var(--c2);color:#fff}
-.mail{font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,4.4vw,2.2rem);background:var(--surface);border:3px solid var(--ink);padding:10px 16px;overflow-wrap:anywhere;user-select:all}
-.status{min-height:1.4em;color:var(--muted)}
-footer{border-top:3px solid var(--ink);padding-block:20px 48px;color:var(--muted);font-size:.9rem}
-dialog{border:3px solid var(--ink);padding:0;background:var(--surface);color:var(--ink);max-width:min(96vw,1600px);width:96vw}
-dialog::backdrop{background:rgba(5,10,30,.82)}
-dialog img{display:block;width:100%;height:auto}
-dialog .bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-bottom:2px solid var(--line);font-weight:600}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{header{position:static}body{background-image:none}}
+.chip{background:transparent;border:2px solid var(--fg);padding:6px 14px;font-weight:600}
+.chip i{border-radius:0;background:var(--c2)}
+.bandline{height:10px;width:132px;border-radius:0}
+/* sections : titre à gauche, contenu à droite */
+section{border-top:3px solid var(--fg);padding-block:44px 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media (min-width:980px){
+  section{grid-template-columns:minmax(190px,.26fr) minmax(0,1fr);column-gap:48px}
+  section>h2,section>p.label{grid-column:1}
+  section>*:not(h2):not(p.label){grid-column:2}
+  section>p.label{font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:clamp(2rem,3vw,2.6rem);line-height:.95}
+}
+section.proofsec{border-top:3px solid var(--fg);padding-block:44px 64px}
+body header.top{border-bottom:3px solid var(--fg)}
+.intro{color:var(--muted);max-width:56ch}
+/* fiches */
+.card{background:var(--surface);border:2px solid var(--fg);padding:22px}
+.card h3{padding-bottom:10px;border-bottom:2px solid var(--c2);margin-bottom:2px}
+.cards{gap:18px}
+.tags span{border:none;border-radius:0;background:var(--accent-soft);color:var(--fg);font-family:var(--font-body);font-weight:600;font-size:.82rem;padding:2px 9px}
+.steps{gap:0;border:2px solid var(--fg);background:var(--surface)}
+.steps{gap:2px;background:var(--fg)}
+.step{border-top:none;padding:20px;background:var(--surface)}
+.steps:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.steps:has(>:nth-child(4)){grid-template-columns:minmax(0,1fr)}}
+.step .mono{font-family:var(--font-display);font-weight:800;font-size:2.4rem;line-height:1;color:var(--c2)}
+.out{font-family:var(--font-body);font-size:.85rem;border-top:2px solid var(--line)}
+.skills{gap:0;border-top:2px solid var(--fg)}
+.skills>div{padding:16px 20px 16px 0;border-bottom:2px solid var(--line)}
+.timeline li{grid-template-columns:150px minmax(0,1fr);border-bottom:2px solid var(--line)}
+.timeline .mono{font-family:var(--font-display);font-weight:800;font-size:1.35rem;color:var(--fg)}
+.chartbox,.fig{background:var(--surface);border:2px solid var(--fg);padding:14px}
+.legend,.legend2{color:var(--fg)}
+table{font-size:.95rem}th,td{border-bottom:2px solid var(--line)}
+th{color:var(--fg);font-weight:700}
+.mail{background:var(--surface);border:2px solid var(--fg);font-family:var(--font-display);font-weight:800;font-size:clamp(1.05rem,5vw,2.4rem);letter-spacing:.01em;padding:12px 18px}
+footer{border-top:3px solid var(--fg);color:var(--fg)}
+/* chiffres */
+.proof{border-block:none;gap:16px 24px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.proof div{padding:6px 24px 6px 0}
+.proof .num{font-family:var(--font-display);font-weight:800;font-size:clamp(2.8rem,5vw,4.2rem);line-height:.9;color:var(--fg);letter-spacing:0;white-space:nowrap}
+.proof .n1,.proof .n2,.proof .n3{color:var(--fg)}
+.proof div:first-child .num{color:var(--c2)}
+.proof small{color:var(--muted);font-size:.95rem}
+/* accueil */
+.hubtop{padding-block:44px 28px;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
+.hubtop h1{max-width:9ch}
+.sheet{margin:0;background:var(--surface);border:2px solid var(--fg);display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,310px);grid-template-areas:"chart block" "cap block"}
+.sheet .chartwrap{grid-area:chart;padding:14px 14px 0;min-width:0}
+.sheet .chartwrap{overflow-x:auto}
+.sheet svg{display:block;width:100%;min-width:620px;height:auto}
+.sheet figcaption{grid-area:cap;padding:14px 18px;font-size:.95rem;color:var(--muted);align-self:end;border-top:2px solid var(--fg)}
+.block{grid-area:block;border-left:2px solid var(--fg);margin:0;font-size:.92rem;display:flex;flex-direction:column;justify-content:flex-end}
+.block dl{display:grid;grid-template-columns:auto 1fr;grid-auto-rows:1fr;margin:0;flex:1}
+.block dt,.block dd{margin:0;padding:6px 10px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.block dt{font-weight:700;border-right:1px solid var(--line)}
+.block dl>*:nth-last-child(-n+2){border-bottom:none}
+@media (max-width:860px){.sheet{grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "cap" "block"}.block{border-left:none;border-top:2px solid var(--fg)}}
+.paths{gap:0;border:2px solid var(--fg);align-items:stretch}
+.path{border:none;border-radius:0;padding:32px;min-height:280px;gap:16px}
+.path.dev{background:var(--c1);color:var(--accent-fg);border-top:none}
+.path.pm{background:var(--c2);color:#14100C;border-top:none}
+html:root[data-theme="dark"] .path.pm,html:not([data-theme="light"]) .path.pm{color:#14100C}
+.path h2{font-size:clamp(1.7rem,3vw,2.7rem);overflow-wrap:anywhere}
+.path p{color:inherit;max-width:30em}
+.path .tags span{background:transparent;border:2px solid currentColor;color:inherit}
+.path .go{border-top:2px solid currentColor;padding-top:12px;color:inherit;font-weight:700;margin-top:auto}
+.path:hover{filter:brightness(1.07);border-color:transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .path.dev{color:#0A1230}}
+/* lisibilité : désactiver le décor quand une aide est active */
+html:root[data-tint] body,html:root[data-contrast] body,html:root[data-calm] body,html:root[data-focus] body,html:root[data-font] body,html:root[data-space] body{background-image:none}
+html:root[data-font] h1,html:root[data-font] h2,html:root[data-font] h3,html:root[data-calm] h1,html:root[data-calm] h2,html:root[data-calm] h3,html:root[data-space] h1,html:root[data-space] h2,html:root[data-space] h3,html:root[data-big] .brand,html:root[data-font] .brand{text-transform:none;letter-spacing:0;line-height:1.1}
+html:root[data-font] .proof .num,html:root[data-calm] .proof .num{line-height:1.1}
+header.top .panel2{border:2px solid var(--fg);border-radius:0;box-shadow:none}
+header.top .dockbtn{border:2px solid var(--fg);border-radius:0;font-weight:600}
+header.top .panel2 .seg button,header.top .panel2 .tog{border:2px solid var(--fg);border-radius:0;font-weight:600}
+body .totop{border-radius:0}
+header.top .panel2 a.tl{border-radius:0}
+.panel2 h2{font-size:1.4rem}
+@media (min-width:980px){.proof{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section{grid-template-columns:minmax(220px,.3fr) minmax(0,1fr)}
+  section>h2,section>p.label{font-size:clamp(1.7rem,2.4vw,2.3rem);overflow-wrap:anywhere;hyphens:auto;min-width:0}}
+section>h2,section>p.label{min-width:0}
+.cards:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.cards:has(>:nth-child(4)){grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Touches japonaises : sceau (hanko) d'approbation, ensō, kanji ===== */
+:root{--font-jp:"Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP","Noto Serif JP",serif;--shu:#C8200E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shu:#FF6B4A}}
+:root[data-theme="dark"]{--shu:#FF6B4A}
+[lang="ja"]{font-family:var(--font-jp)}
+.chartwrap{position:relative}
+.hanko{position:absolute;top:14px;right:18px;width:76px;height:76px;border:4px solid var(--shu);color:var(--shu);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-jp);font-weight:800;font-size:2.15rem;line-height:1;transform:rotate(-5deg);mix-blend-mode:multiply;background:transparent;pointer-events:none;box-shadow:inset 0 0 0 2px transparent}
+.hanko span{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hanko{mix-blend-mode:normal}}
+:root[data-theme="dark"] .hanko{mix-blend-mode:normal}
+@media (prefers-reduced-motion:no-preference){.hanko{animation:stamp .5s cubic-bezier(.2,.9,.3,1.2) .9s backwards}@keyframes stamp{from{transform:rotate(-12deg) scale(1.7);opacity:0}to{transform:rotate(-5deg) scale(1);opacity:1}}}
+html:root[data-focus] .hanko{display:none}
+@media (max-width:860px){.hanko{width:60px;height:60px;font-size:1.7rem;border-width:3px}}
+.dojo{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:32px;align-items:center}
+@media (max-width:760px){.dojo{grid-template-columns:minmax(0,1fr)}.dojo .enso{max-width:180px}}
+.dojo p{max-width:56ch}
+.dojo dl{display:grid;grid-template-columns:auto 1fr;margin:20px 0 0;border-top:2px solid var(--fg)}
+.dojo dt,.dojo dd{margin:0;padding:8px 14px 8px 0;border-bottom:2px solid var(--line)}
+.dojo dt{font-weight:700;padding-right:24px}
+.enso{width:100%;height:auto;color:var(--fg)}
+.enso .kanji{font-family:var(--font-jp);font-weight:800;fill:var(--shu)}
+.rei{font-family:var(--font-jp);font-weight:800;color:var(--shu);margin-right:8px;font-size:1.2rem}
+
+/* ===== Japon : kamon, sashiko, chiffres kanji, sceaux de profil, trait de pinceau ===== */
+.brand::before{display:none}
+.kamon{width:34px;height:34px;flex:none;color:var(--fg)}
+.kamon .r{fill:none;stroke:currentColor;stroke-width:3}
+.kamon .a{fill:var(--c1)}.kamon .b{fill:var(--c2)}.kamon .c{fill:var(--c3)}
+.hubtop,.hero,footer{position:relative;isolation:isolate;--stitch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 14H28M14 0V28' stroke='%232338D8' stroke-opacity='.28' stroke-width='1.4' stroke-dasharray='5 4' fill='none'/%3E%3C/svg%3E")}
+.hubtop::before,.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--stitch);background-position:-1px -1px;-webkit-mask-image:linear-gradient(#000 35%,transparent 100%);mask-image:linear-gradient(#000 35%,transparent 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hubtop,:root:not([data-theme="light"]) .hero,:root:not([data-theme="light"]) footer{--stitch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 14H28M14 0V28' stroke='%238EA2FF' stroke-opacity='.28' stroke-width='1.4' stroke-dasharray='5 4' fill='none'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"] .hubtop,:root[data-theme="dark"] .hero,:root[data-theme="dark"] footer{--stitch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 14H28M14 0V28' stroke='%238EA2FF' stroke-opacity='.28' stroke-width='1.4' stroke-dasharray='5 4' fill='none'/%3E%3C/svg%3E")}
+.hubtop,.hero{padding-inline:clamp(12px,2vw,24px);margin-inline:calc(-1*clamp(12px,2vw,24px))}
+.step .mono [lang="ja"]{font-size:2.6rem;font-weight:800;line-height:1;display:inline-block}
+.path{position:relative}
+.seal2{flex-direction:column;font-size:1.05rem;gap:0;overflow:hidden}
+.seal2 span{display:block;line-height:1.05}
+.seal{position:absolute;bottom:12px;right:20px;width:50px;height:50px;border:3px solid currentColor;display:flex;align-items:center;justify-content:center;font-family:var(--font-jp);font-weight:800;font-size:1.9rem;line-height:1;transform:rotate(4deg);opacity:.9;pointer-events:none}
+.path .go{padding-right:72px;min-height:44px}
+section>h2::after{content:"";display:block;width:84px;height:12px;margin-top:10px;background:var(--c2);-webkit-mask:var(--brush) no-repeat center/100% 100%;mask:var(--brush) no-repeat center/100% 100%;--brush:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 12' preserveAspectRatio='none'%3E%3Cpath d='M1 8 C14 3 30 9 46 5 C60 2 72 6 83 4 C75 8 62 8 48 9 C32 11 14 10 1 8Z'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:no-preference){section>h2::after{transform-origin:left;animation:brush .7s ease-out .1s backwards}@keyframes brush{from{transform:scaleX(0)}}}
+html:root[data-focus] section>h2::after,html:root[data-calm] section>h2::after,html:root[data-simple] section>h2::after,html:root[data-tint] .hubtop::before,html:root[data-tint] .hero::before,html:root[data-contrast="high"] .hubtop::before,html:root[data-contrast="high"] .hero::before,html:root[data-font] .hubtop::before,html:root[data-font] .hero::before,html:root[data-calm] .hubtop::before,html:root[data-calm] .hero::before,html:root[data-focus] .hubtop::before,html:root[data-focus] .hero::before,html:root[data-simple] .hubtop::before,html:root[data-simple] .hero::before{display:none}
+html:root[data-focus] .seal{display:none}
+footer{padding-bottom:84px}
+footer::before{content:"";position:absolute;inset:0 calc(-1*clamp(12px,2vw,24px));z-index:-1;pointer-events:none;background-image:var(--stitch);background-position:left bottom;-webkit-mask-image:linear-gradient(transparent 0,#000 100%);mask-image:linear-gradient(transparent 0,#000 100%)}
+html:root[data-tint] footer::before,html:root[data-contrast="high"] footer::before,html:root[data-font] footer::before,html:root[data-calm] footer::before,html:root[data-focus] footer::before,html:root[data-simple] footer::before{display:none}
+@media print{footer::before{display:none}}
+
+/* iteration 1 */
+.hubtop h1{max-width:none;font-size:clamp(3rem,8.2vw,6.2rem)}
+.hubtop .lead{font-size:clamp(1.3rem,2.5vw,1.85rem);font-weight:600;line-height:1.28;max-width:46ch;color:var(--fg)}
+.sheet svg.narrow{display:none}
+@media (max-width:700px){.sheet svg.wide{display:none}.sheet svg.narrow{display:block;min-width:0}.sheet .chartwrap{overflow-x:visible}}
+.enso.will path{opacity:0}.enso.will.go path{opacity:1}
+.proofsec .proof{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media (max-width:760px){.proofsec .proof{grid-template-columns:1fr 1fr}.proofsec .proof div:nth-child(3):last-child{grid-column:1/-1}}
+#profils{margin-top:8px}
+@media (max-width:760px){section{padding-block:30px 40px;gap:20px}}
+.btn.primary.li{background:var(--fg);color:var(--bg)}
+@media print{.hubtop::before,.hero::before{display:none}section>h2::after{display:none}}
+
+/* ===== Japon, touches dosées : vagues, washi, nuit d'encre, ensō animé ===== */
+:root{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24' fill='none' stroke='%232338D8' stroke-opacity='.45' stroke-width='1.2'%3E%3Cg%3E%3Ccircle cx='0' cy='12' r='20'/%3E%3Ccircle cx='0' cy='12' r='14'/%3E%3Ccircle cx='0' cy='12' r='8'/%3E%3Ccircle cx='48' cy='12' r='20'/%3E%3Ccircle cx='48' cy='12' r='14'/%3E%3Ccircle cx='48' cy='12' r='8'/%3E%3Ccircle cx='24' cy='24' r='20'/%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3C/g%3E%3C/svg%3E");--washi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .38 -.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24' fill='none' stroke='%238EA2FF' stroke-opacity='.4' stroke-width='1.2'%3E%3Cg%3E%3Ccircle cx='0' cy='12' r='20'/%3E%3Ccircle cx='0' cy='12' r='14'/%3E%3Ccircle cx='0' cy='12' r='8'/%3E%3Ccircle cx='48' cy='12' r='20'/%3E%3Ccircle cx='48' cy='12' r='14'/%3E%3Ccircle cx='48' cy='12' r='8'/%3E%3Ccircle cx='24' cy='24' r='20'/%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3C/g%3E%3C/svg%3E");--washi:none}}
+:root[data-theme="dark"]{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24' fill='none' stroke='%238EA2FF' stroke-opacity='.4' stroke-width='1.2'%3E%3Cg%3E%3Ccircle cx='0' cy='12' r='20'/%3E%3Ccircle cx='0' cy='12' r='14'/%3E%3Ccircle cx='0' cy='12' r='8'/%3E%3Ccircle cx='48' cy='12' r='20'/%3E%3Ccircle cx='48' cy='12' r='14'/%3E%3Ccircle cx='48' cy='12' r='8'/%3E%3Ccircle cx='24' cy='24' r='20'/%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3C/g%3E%3C/svg%3E");--washi:none}
+footer::after{content:"";position:absolute;left:0;right:0;top:0;height:26px;opacity:.5;transform:translateY(-100%);z-index:-1;pointer-events:none;background-image:var(--wave);background-position:left bottom;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+.card,.step,.fig,.brief{background-image:var(--washi);background-blend-mode:multiply}
+.enso path{stroke-linecap:round}
+.enso.will path{stroke-dasharray:1;stroke-dashoffset:1}
+.enso.will .kanji{opacity:0}
+.enso.will.go path{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s cubic-bezier(.5,.1,.2,1)}
+.enso.will.go path+path{transition-delay:.2s}
+.enso.will.go .kanji{opacity:1;transition:opacity .6s 1.1s}
+/* nuit d'encre : lune discrète dans l'ouverture, uniquement en mode sombre */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hubtop::after,:root:not([data-theme="light"]) .hero::after{content:"";position:absolute;top:28px;right:clamp(16px,6vw,90px);width:clamp(64px,9vw,120px);aspect-ratio:1;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 38% 36%,#F3EFE0 0 55%,#D9D3BC 100%);box-shadow:0 0 0 14px rgba(243,239,224,.06),0 0 80px 30px rgba(142,162,255,.18);opacity:.85}
+:root:not([data-theme="light"]) body{background-image:radial-gradient(120% 60% at 80% -10%,rgba(60,80,170,.22),transparent 60%)}}
+:root[data-theme="dark"] .hubtop::after,:root[data-theme="dark"] .hero::after{content:"";position:absolute;top:28px;right:clamp(16px,6vw,90px);width:clamp(64px,9vw,120px);aspect-ratio:1;border-radius:50%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 38% 36%,#F3EFE0 0 55%,#D9D3BC 100%);box-shadow:0 0 0 14px rgba(243,239,224,.06),0 0 80px 30px rgba(142,162,255,.18);opacity:.85}
+:root[data-theme="dark"] body{background-image:radial-gradient(120% 60% at 80% -10%,rgba(60,80,170,.22),transparent 60%)}
+html:root[data-tint] footer::after,html:root[data-contrast="high"] footer::after,html:root[data-font] footer::after,html:root[data-calm] footer::after,html:root[data-focus] footer::after,html:root[data-simple] footer::after,html:root[data-tint] .hubtop::after,html:root[data-tint] .hero::after,html:root[data-contrast="high"] .hubtop::after,html:root[data-contrast="high"] .hero::after,html:root[data-font] .hubtop::after,html:root[data-font] .hero::after,html:root[data-calm] .hubtop::after,html:root[data-calm] .hero::after,html:root[data-focus] .hubtop::after,html:root[data-focus] .hero::after,html:root[data-simple] .hubtop::after,html:root[data-simple] .hero::after{display:none}
+html:root[data-tint] .card,html:root[data-tint] .step,html:root[data-tint] .fig,html:root[data-tint] .brief,html:root[data-contrast="high"] .card,html:root[data-contrast="high"] .step,html:root[data-contrast="high"] .fig,html:root[data-contrast="high"] .brief,html:root[data-font] .card,html:root[data-font] .step,html:root[data-font] .fig,html:root[data-font] .brief,html:root[data-calm] .card,html:root[data-calm] .step,html:root[data-simple] .card,html:root[data-simple] .step{background-image:none}
+html:root[data-tint],html:root[data-contrast="high"]{--shu:#B01C0C}
+@media print{footer::after,.hubtop::after,.hero::after{display:none}.card,.step,.fig,.brief{background-image:none}}
+
+.kjtip{position:fixed;z-index:99999;max-width:min(280px,calc(100vw - 16px));padding:8px 12px;background:var(--fg);color:var(--bg);border:2px solid var(--bg);font:500 .88rem/1.4 var(--font-body);pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.kjtip[hidden]{display:none}
+[data-kj]{cursor:help}
+.hanko[data-kj],.seal[data-kj],.enso[data-kj],.rei[data-kj]{pointer-events:auto}
+[data-kj]:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
+
+/* ===== Ergonomie et accessibilité ===== */
+html{scroll-behavior:smooth}
+body{font-size:1rem}
+.skip{position:absolute;left:12px;top:-60px;background:var(--accent);color:var(--accent-fg);padding:10px 16px;border-radius:6px;z-index:100;text-decoration:none;font-weight:500}
+.skip:focus{top:12px}
+header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px;margin-bottom:0}
+header.top .dock{position:static}
+section[id],main[id],.hero2,.hero{scroll-margin-top:84px}
+.dockbtn{font:inherit;font-size:.9rem;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:0 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.dockbtn:hover{border-color:var(--accent)}
+.dockbtn[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.dockbtn svg{width:16px;height:16px;flex:none}
+.panel2{position:fixed;right:max(16px,2vw);top:calc(var(--hh,64px) + 6px);width:min(calc(100vw - 32px),360px);max-height:calc(100vh - var(--hh,64px) - 22px);overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:16px;z-index:40}
+.panel2[hidden]{display:none}
+.panel2 h2{font-size:1.05rem;margin-bottom:10px}
+.panel2 ol,.panel2 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.panel2 a.tl{display:flex;align-items:center;gap:10px;padding:10px 8px;min-height:44px;color:var(--fg);text-decoration:none;border-radius:6px}
+.panel2 a.tl:hover{background:var(--accent-soft)}
+.panel2 a.tl[aria-current="true"]{background:var(--accent-soft);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.panel2 .sep{border-top:1px solid var(--line);margin-block:8px}
+.panel2 .sub{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:6px 8px 2px}
+.opt{display:flex;flex-direction:column;gap:6px;padding-block:10px;border-bottom:1px solid var(--line)}
+.opt:last-of-type{border-bottom:none}
+.opt>span{font-weight:600;font-size:.95rem}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.tog{font:inherit;font-size:.9rem;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"],.tog[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.reset{margin-top:10px}
+.progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3))}
+.totop{position:fixed;right:16px;bottom:16px;width:48px;height:48px;border-radius:50%;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer;z-index:35;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+.totop svg{width:20px;height:20px}
+footer a{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+/* préférences */
+html:root[data-font="readable"]{--font-body:"Atkinson Hyperlegible","Verdana",sans-serif;--font-display:"Atkinson Hyperlegible","Verdana",sans-serif}
+html:root[data-space] body{line-height:1.9;letter-spacing:.03em;word-spacing:.1em}
+html:root[data-space] p{max-width:62ch}
+html:root[data-motion],html:root[data-motion] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+html:root[data-motion] .draw path.band{stroke-dasharray:none!important;stroke-dashoffset:0!important}
+html:root[data-theme="light"]{color-scheme:light}
+
+html:root[data-font="lexend"]{--font-body:"Lexend","Verdana",sans-serif;--font-display:"Lexend","Verdana",sans-serif}
+html:root[data-space="on"] body{line-height:1.9;letter-spacing:.04em;word-spacing:.12em}
+html:root[data-tint]{--fg:#1A1A1A;--muted:#3A3A3A;--accent:#0A5F59;--accent-fg:#FFFFFF;--c1:#0A5F59;--c2:#8A4B00;--c3:#A33100}
+html:root[data-tint="cream"]{--bg:#FAF1D8;--surface:#FFF9E8;--line:#D4C59A;--accent-soft:#F1E3BC}
+html:root[data-tint="blue"]{--bg:#E3EEF8;--surface:#F3F8FD;--line:#B3C8DD;--accent-soft:#D2E4F3}
+html:root[data-tint="green"]{--bg:#E2F1E4;--surface:#F2F9F3;--line:#B2D0B7;--accent-soft:#CFE7D3}
+html:root[data-tint] .hero2 h1,html:root[data-tint] h1{color:#111}
+html:root[data-calm] p,html:root[data-calm] li,html:root[data-calm] .lead{text-align:left;max-width:60ch}
+html:root[data-calm] *{font-style:normal!important}
+html:root[data-calm] .label,html:root[data-calm] .sub,html:root[data-calm] th,html:root[data-calm] .out{text-transform:none!important;letter-spacing:.02em!important}
+.ruler{position:fixed;left:0;right:0;top:40%;height:56px;box-shadow:0 0 0 100vmax rgba(0,0,0,.38);border-block:2px solid var(--accent);pointer-events:none;z-index:50}
+.ruler[hidden]{display:none}
+.brief{display:none;background:var(--accent-soft);border-left:5px solid var(--accent);border-radius:6px;padding:20px 24px;margin-block:8px 24px}
+.brief h2{font-size:1.15rem;margin-bottom:10px}
+.brief ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px}
+html:root[data-simple] .brief{display:block}
+.help{display:none;color:var(--fg);font-size:.95rem;font-weight:600}
+html:root[data-nums] .help{display:block}
+.panel2 .hint{font-size:.85rem;color:var(--muted);margin:0 0 6px}
+.opt.row{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.opt.row .tog{flex:none;min-width:96px}
+html:root[data-big] a.btn,html:root[data-big] .btn,html:root[data-big] .dockbtn,html:root[data-big] .seg button,html:root[data-big] .tog,html:root[data-big] nav a,html:root[data-big] .panel2 a.tl,html:root[data-big] .lang button{min-height:52px;min-width:52px;padding-inline:18px}
+html:root[data-big] nav{gap:8px 16px}
+html:root[data-big] input[type=range]{height:44px}
+html:root[data-big] input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+html:root[data-big] input[type=range]::-moz-range-thumb{width:30px;height:30px}
+html:root[data-big] .card,html:root[data-big] .path{padding:28px}
+html:root[data-focus] .bandline,html:root[data-focus] .progress,html:root[data-focus] .chip,html:root[data-focus] .facts,html:root[data-focus] .tags,html:root[data-focus] .totop{display:none!important}
+html:root[data-focus] .draw path.band{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
+section.dim{opacity:.4;transition:opacity .25s}
+section.dim:focus-within,section.dim:hover{opacity:1}
+html:root[data-motion] section.dim{transition:none}
+html:root[data-contrast="high"]{--bg:#FFFFFF;--surface:#FFFFFF;--fg:#000000;--muted:#1A1A1A;--line:#000000;--accent:#00423D;--accent-fg:#FFFFFF;--accent-soft:#E3F3F1;--c1:#00423D;--c2:#6B3500;--c3:#8A2000}
+html:root[data-contrast="high"] .card,html:root[data-contrast="high"] .path,html:root[data-contrast="high"] .fig,html:root[data-contrast="high"] .chartbox{border-width:2px}
+html:root[data-contrast="high"] a{text-decoration:underline}
+@media (prefers-color-scheme:dark){html:root[data-contrast="high"]:not([data-theme="light"]){--bg:#000000;--surface:#000000;--fg:#FFFFFF;--muted:#F0F0F0;--line:#FFFFFF;--accent:#7DF0E4;--accent-fg:#000000;--accent-soft:#0B2E2B;--c1:#7DF0E4;--c2:#FFC857;--c3:#FF9E80}}
+html:root[data-contrast="high"][data-theme="dark"]{--bg:#000000;--surface:#000000;--fg:#FFFFFF;--muted:#F0F0F0;--line:#FFFFFF;--accent:#7DF0E4;--accent-fg:#000000;--accent-soft:#0B2E2B;--c1:#7DF0E4;--c2:#FFC857;--c3:#FF9E80}
+@media print{
+  .dockwrap,.progress,.totop,.skip,.ruler,.panel2{display:none!important}
+  :root{--bg:#fff;--surface:#fff;--fg:#000;--muted:#333;--line:#999}
+  body{background:#fff;color:#000;padding-inline:0}
+  header.top{position:static;border:none}
+  section{break-inside:avoid}
+  .draw path.band{stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:none!important}
+}
+@media (max-width:640px){header.top nav>a{display:none}header.top{gap:8px 12px}.dockbtn .lbl{display:none}.dockbtn{padding:0 10px}}
+
+/* iteration 2 : lisibilité mobile, sens des kanji, contrastes */
+.tags span,.lang button,th,.out,.legend,.legend2,.note{font-size:.875rem}
+.intro,.card p,.skills p,.dojo p{color:var(--fg)}
+.btn:hover{color:#14100C}
+.hero h1{max-width:22ch}
+.lang button{min-width:40px;min-height:40px;padding:0 8px}
+footer a{display:inline-block;padding-block:10px}
+/* kanji : traduction visible et repère de l'info-bulle */
+.kjcap{display:block;font:500 .875rem/1.35 var(--font-body);letter-spacing:0;text-transform:none}
+.path .kjcap{margin-top:-6px;padding-right:72px;opacity:.9}
+.sheet figcaption .kjcap{margin-top:6px;color:var(--fg)}
+.ensofig{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.dojo dt [data-kj],.rei[data-kj]{text-decoration:underline dotted 1.5px;text-underline-offset:5px}
+.step .mono .arn{font-family:var(--font-display);font-size:1.6rem;margin-left:8px;vertical-align:.35em;color:var(--fg)}
+@media (min-width:641px){header.top nav{gap:4px 14px}}
+/* schémas : version liste sur mobile, mêmes textes que le SVG */
+.figlist,.figlist-note{display:none}
+@media (max-width:640px){
+  header.top{gap:8px;padding-block:8px}
+  header.top .brand{font-size:clamp(1.05rem,4.6vw,1.5rem);gap:8px}
+  header.top .kamon{width:28px;height:28px}
+  header.top nav{margin-left:auto;gap:4px}
+  header.top .lang{margin-left:0}
+  .hero{padding-block:28px 36px;gap:18px}
+  .card{padding:18px}
+  .step{padding:16px}
+  .step .mono [lang="ja"]{font-size:2rem}
+  .skills>div{padding:12px 0}
+  .path{padding:24px;min-height:0}
+  footer{padding-bottom:72px}
+  .timeline li{grid-template-columns:minmax(0,1fr);gap:2px;padding-block:12px}
+  .hubtop::after,.hero::after{top:4px!important;width:40px!important;box-shadow:0 0 0 8px rgba(243,239,224,.06)!important}
+  .fig-alt svg,.fig-alt .figsvg{display:none}
+  .figlist{display:flex;flex-direction:column}
+  .figlist li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:10px 0;border-bottom:2px solid var(--line)}
+  .figlist li:last-child{border-bottom:none}
+  .figlist li::before{content:"";flex:none;width:10px;height:10px;background:var(--c1);align-self:center}
+  .figlist li.k2::before{background:var(--c2)}.figlist li.k3::before{background:var(--c3)}
+  .figlist li.ms::before{background:var(--fg);transform:rotate(45deg) scale(.85)}
+  .figlist b{font-weight:700}
+  .figlist span,.figlist i{color:var(--muted);font-size:.875rem;font-style:normal}
+  .figlist .ar{color:var(--fg)}
+  .figlist-note{display:block;margin-top:10px;font-size:.875rem;color:var(--muted)}
+}
+
+/* ===== Identité v3 : kamon E3 + monogramme M dans le B ===== */
+:root{--bg:#F2F5FB;--surface:#FFFFFF;--fg:#0E1B3D;--muted:#3F4B6B;--line:#C5CDE0;--grid:rgba(27,58,140,.075);
+  --accent:#1B3A8C;--accent-fg:#FFFFFF;--accent-soft:#E1E7F8;--c1:#1B3A8C;--c2:#E5490B;--c3:#4B5FE0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1230;--surface:#101C48;--fg:#E8EDFF;--muted:#AAB6DD;--line:#2B3B7A;--grid:rgba(142,162,255,.09);
+  --accent:#8EA2FF;--accent-fg:#0A1230;--accent-soft:#17265E;--c1:#6C7BE8;--c2:#FF8A4C;--c3:#A9B5FF}}
+:root[data-theme="dark"]{--bg:#0A1230;--surface:#101C48;--fg:#E8EDFF;--muted:#AAB6DD;--line:#2B3B7A;--grid:rgba(142,162,255,.09);
+  --accent:#8EA2FF;--accent-fg:#0A1230;--accent-soft:#17265E;--c1:#6C7BE8;--c2:#FF8A4C;--c3:#A9B5FF}
+.brand::before{content:none!important;display:none!important}
+.brand .mono-b{width:36px;height:36px;flex:none;color:var(--fg)}
+.e3deco{position:absolute;right:max(16px,2vw);bottom:18px;top:auto;width:clamp(90px,13vw,170px);height:auto;color:var(--accent);opacity:.4;pointer-events:none;z-index:-1}
+@media (max-width:720px){.e3deco{display:none}}
+@media print{.e3deco{display:none}}
+</style>
+<meta name="description" content="UGV-IA : drone terrestre piloté par IA, avec l'humain dans la boucle. Projet conçu, codé et présenté seul par Mathieu Boutinon, avec démos jouables.">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="ecb85b27-28e9-4427-bc3a-584ab753adf6"></script>
+<meta name="theme-color" content="#F2F5FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1230" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="UGV-IA · Mathieu Boutinon">
+<meta property="og:description" content="Drone terrestre piloté par IA : détection YOLOv8, filtre de Kalman, navigation PPO, humain dans la boucle. Démos jouables.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mboutinon972.github.io/ugv-ia.html">
+<meta property="og:image" content="https://mboutinon972.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mathieu Boutinon : outils logiciels pour la recherche, IA appliquée, pilotage de projet">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="alternate icon" href="assets/favicon.ico">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap">
+<script>
+(function(){try{var p=JSON.parse(localStorage.getItem("a11y")||"{}"),h=document.documentElement;
+if(p.fs)h.style.fontSize=p.fs+"%";
+["theme","contrast","font","space","motion","tint","calm","nums","simple","big","focus"].forEach(function(k){if(p[k])h.setAttribute("data-"+k,p[k]);});}catch(e){}})();
+</script>
+<style>
+/* ===== Page projet UGV-IA : composants propres, sur les jetons du site ===== */
+.st{font-family:var(--font-body);font-weight:700;font-size:.78rem;border:2px solid currentColor;padding:1px 8px;line-height:1.5;margin-left:auto}
+.st.real{color:var(--c1)}.st.sim{color:var(--c2)}.st.demo{color:var(--muted)}
+.step .top{display:flex;align-items:center;gap:12px}
+.step .how{font-size:.88rem;font-weight:600;margin-top:auto;padding-top:10px;border-top:2px solid var(--line)}
+.loop{border:2px dashed var(--c2);padding:14px 18px;font-weight:600;max-width:none}
+.zoom{all:unset;display:block;cursor:zoom-in}.zoom img{display:block;width:100%;height:auto}
+.zoom:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
+.demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:1100px){.demos{grid-template-columns:minmax(0,1fr)}}
+.demo .thumb{display:block;border:2px solid var(--fg);margin-bottom:6px;overflow:hidden}
+.demo .thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;transition:transform .3s}
+.demo .thumb:hover img{transform:scale(1.03)}
+.demo .actions{margin-top:auto;padding-top:8px}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 60px;gap:12px;align-items:center;font-weight:600}
+.bar .tr{height:16px;background:var(--accent-soft)}.bar .tr i{display:block;height:100%;background:var(--c1)}.bar.alt .tr i{background:var(--c2)}
+.bar output{font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 54px}.bar .tr{grid-column:1/-1;grid-row:2}}
+.lim{list-style:none;margin:0;padding:0}
+.lim li{padding:10px 0 10px 28px;border-bottom:2px solid var(--line);position:relative}
+.lim li::before{content:"!";position:absolute;left:4px;font-family:var(--font-display);font-weight:800;font-size:1.3rem;line-height:1.2;color:var(--c2)}
+.lim.no li::before{content:"×"}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+.credit{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);border-top:2px solid var(--fg);max-width:46em}
+.credit dt,.credit dd{margin:0;padding:8px 14px 8px 0;border-bottom:2px solid var(--line)}.credit dt{font-weight:700;padding-right:22px}
+dialog#zoomdlg{border:2px solid var(--fg);padding:0;background:var(--surface);color:var(--fg);width:96vw;max-width:1600px}
+dialog#zoomdlg::backdrop{background:rgba(5,10,30,.82)}dialog#zoomdlg img{display:block;width:100%;height:auto}
+dialog#zoomdlg .zb{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-bottom:2px solid var(--line);font-weight:600}
+@media (prefers-reduced-motion:reduce){.demo .thumb img{transition:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <a class="brand" href="index.html"><i aria-hidden="true"></i>Mathieu Boutinon</a>
+
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="index.html"><svg class="mono-b" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M24,12 H58 Q78,12 78,30 Q78,43 65,49 Q83,54 83,69 Q83,88 60,88 H24 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M36,60 V26 L49,46 L62,26 V60" fill="none" stroke="var(--bg)" stroke-width="7"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,82.9 L34.4,82.9 L34.9,82.9 L35.4,82.8 L35.9,82.7 L36.3,82.5 L36.8,82.3 L37.3,82.1 L37.8,81.7 L38.2,81.2 L38.7,80.6 L39.2,79.8 L39.7,78.9 L40.1,77.8 L40.6,76.5 L41.1,75.1 L41.6,73.7 L42.0,72.1 L42.5,70.6 L43.0,69.1 L43.5,67.8 L44.0,66.6 L44.4,65.8 L44.9,65.2 L45.4,65.1 L45.9,65.2 L46.3,65.8 L46.8,66.6 L47.3,67.8 L47.8,69.1 L48.2,70.6 L48.7,72.1 L49.2,73.7 L49.7,75.1 L50.1,76.5 L50.6,77.8 L51.1,78.9 L51.6,79.8 L52.0,80.6 L52.5,81.2 L53.0,81.7 L53.5,82.1 L54.0,82.3 L54.4,82.5 L54.9,82.7 L55.4,82.8 L55.9,82.9 L56.3,82.9 L56.8,82.9 L57.3,83.0 L57.8,83.0 L58.2,83.0 L58.7,83.0 L59.2,83.0 L59.7,83.0 L60.1,83.0 L60.6,83.0 L61.1,83.0 L61.6,83.0 L62.0,83.0 L62.5,83.0 L63.0,83.0 L63.5,83.0 L64.0,83.0 L64.4,83.0 L64.9,83.0 L65.4,83.0 L65.9,83.0 L66.3,83.0 L66.8,83.0 L67.3,83.0 L67.8,83.0 L68.2,83.0 L68.7,83.0 L69.2,83.0 L69.7,83.0 L70.1,83.0 L70.6,83.0 L71.1,83.0 L71.6,83.0 L72.0,83.0 L72.5,83.0 L73.0,83.0 L73.0,83 Z" fill="#6C7BE8"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,83.0 L34.4,83.0 L34.9,83.0 L35.4,83.0 L35.9,83.0 L36.3,83.0 L36.8,83.0 L37.3,83.0 L37.8,83.0 L38.2,83.0 L38.7,83.0 L39.2,83.0 L39.7,83.0 L40.1,83.0 L40.6,82.9 L41.1,82.9 L41.6,82.9 L42.0,82.8 L42.5,82.7 L43.0,82.6 L43.5,82.5 L44.0,82.3 L44.4,82.1 L44.9,81.8 L45.4,81.4 L45.9,81.0 L46.3,80.5 L46.8,79.9 L47.3,79.2 L47.8,78.5 L48.2,77.7 L48.7,76.8 L49.2,76.0 L49.7,75.1 L50.1,74.2 L50.6,73.4 L51.1,72.8 L51.6,72.2 L52.0,71.7 L52.5,71.5 L53.0,71.4 L53.5,71.5 L54.0,71.7 L54.4,72.2 L54.9,72.8 L55.4,73.4 L55.9,74.2 L56.3,75.1 L56.8,76.0 L57.3,76.8 L57.8,77.7 L58.2,78.5 L58.7,79.2 L59.2,79.9 L59.7,80.5 L60.1,81.0 L60.6,81.4 L61.1,81.8 L61.6,82.1 L62.0,82.3 L62.5,82.5 L63.0,82.6 L63.5,82.7 L64.0,82.8 L64.4,82.9 L64.9,82.9 L65.4,82.9 L65.9,83.0 L66.3,83.0 L66.8,83.0 L67.3,83.0 L67.8,83.0 L68.2,83.0 L68.7,83.0 L69.2,83.0 L69.7,83.0 L70.1,83.0 L70.6,83.0 L71.1,83.0 L71.6,83.0 L72.0,83.0 L72.5,83.0 L73.0,83.0 L73.0,83 Z" fill="#A9B5FF"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,83.0 L34.4,83.0 L34.9,83.0 L35.4,83.0 L35.9,83.0 L36.3,83.0 L36.8,83.0 L37.3,83.0 L37.8,83.0 L38.2,83.0 L38.7,83.0 L39.2,83.0 L39.7,83.0 L40.1,83.0 L40.6,83.0 L41.1,83.0 L41.6,83.0 L42.0,83.0 L42.5,83.0 L43.0,83.0 L43.5,83.0 L44.0,83.0 L44.4,83.0 L44.9,83.0 L45.4,83.0 L45.9,83.0 L46.3,83.0 L46.8,82.9 L47.3,82.9 L47.8,82.9 L48.2,82.9 L48.7,82.8 L49.2,82.7 L49.7,82.7 L50.1,82.5 L50.6,82.4 L51.1,82.3 L51.6,82.1 L52.0,81.8 L52.5,81.6 L53.0,81.3 L53.5,81.0 L54.0,80.6 L54.4,80.2 L54.9,79.7 L55.4,79.3 L55.9,78.8 L56.3,78.4 L56.8,77.9 L57.3,77.5 L57.8,77.1 L58.2,76.8 L58.7,76.5 L59.2,76.3 L59.7,76.2 L60.1,76.1 L60.6,76.2 L61.1,76.3 L61.6,76.5 L62.0,76.8 L62.5,77.1 L63.0,77.5 L63.5,77.9 L64.0,78.4 L64.4,78.8 L64.9,79.3 L65.4,79.7 L65.9,80.2 L66.3,80.6 L66.8,81.0 L67.3,81.3 L67.8,81.6 L68.2,81.8 L68.7,82.1 L69.2,82.3 L69.7,82.4 L70.1,82.5 L70.6,82.7 L71.1,82.7 L71.6,82.8 L72.0,82.9 L72.5,82.9 L73.0,82.9 L73.0,83 Z" fill="#FF8A4C"/><path d="M33.0,83 L33.0,83.0 L33.5,83.0 L34.0,82.9 L34.4,82.9 L34.9,82.9 L35.4,82.8 L35.9,82.7 L36.3,82.5 L36.8,82.3 L37.3,82.1 L37.8,81.7 L38.2,81.2 L38.7,80.6 L39.2,79.8 L39.7,78.8 L40.1,77.7 L40.6,76.5 L41.1,75.1 L41.6,73.5 L42.0,71.9 L42.5,70.3 L43.0,68.7 L43.5,67.2 L44.0,65.9 L44.4,64.8 L44.9,64.0 L45.4,63.5 L45.9,63.2 L46.3,63.2 L46.8,63.5 L47.3,63.9 L47.8,64.5 L48.2,65.1 L48.7,65.8 L49.2,66.4 L49.7,66.9 L50.1,67.3 L50.6,67.6 L51.1,67.9 L51.6,68.0 L52.0,68.2 L52.5,68.3 L53.0,68.4 L53.5,68.5 L54.0,68.7 L54.4,68.9 L54.9,69.2 L55.4,69.5 L55.9,69.9 L56.3,70.4 L56.8,70.8 L57.3,71.3 L57.8,71.8 L58.2,72.3 L58.7,72.7 L59.2,73.2 L59.7,73.7 L60.1,74.1 L60.6,74.6 L61.1,75.1 L61.6,75.6 L62.0,76.1 L62.5,76.6 L63.0,77.1 L63.5,77.7 L64.0,78.2 L64.4,78.7 L64.9,79.2 L65.4,79.7 L65.9,80.1 L66.3,80.6 L66.8,80.9 L67.3,81.3 L67.8,81.6 L68.2,81.8 L68.7,82.1 L69.2,82.3 L69.7,82.4 L70.1,82.5 L70.6,82.7 L71.1,82.7 L71.6,82.8 L72.0,82.9 L72.5,82.9 L73.0,82.9 L73.0,83" fill="none" stroke="#E8EDFF" stroke-width="1.7" stroke-linejoin="round"/></svg>Mathieu Boutinon</a>
   <nav aria-label="Navigation">
-    <a href="developpement.html#realisations" data-t="nav0">Profil développement</a>
-    <a href="#demos" data-t="nav6">Démos</a>
-    <a href="#chaine" data-t="nav1">La chaîne</a>
-    <a href="#role" data-t="nav2">Mon rôle</a>
-    <a href="#resultats" data-t="nav3">Résultats</a>
-    <a href="#limites" data-t="nav4">Limites</a>
-    <a href="#contact" data-t="nav5">Contact</a>
+    <a href="index.html" data-i18n="nav_home"></a>
+    <a href="developpement.html#realisations" data-i18n="nav_dev"></a>
+    <a href="#demos" data-i18n="nav_demos"></a>
+    <a href="#chaine" data-i18n="nav_chain"></a>
+    <a href="#resultats" data-i18n="nav_results"></a>
+    <a href="#contact" data-i18n="nav_contact"></a>
+    <a href="cv/CV_Mathieu_Boutinon_Dev_FR.pdf" data-cv="Dev" data-i18n="cv_link" target="_blank" rel="noopener"></a>
     <span class="lang" role="group" aria-label="Langue / Language">
-      <button type="button" id="fr" aria-pressed="true">FR</button>
-      <button type="button" id="en" aria-pressed="false">EN</button>
+      <button type="button" id="lang-fr" aria-pressed="true">FR</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
     </span>
   </nav>
-</div></header>
+</header>
 
-<main id="top" class="wrap">
-  <div class="hero">
-    <div class="txt">
-      <p class="kicker" data-t="kick">Étude de cas · IA appliquée</p>
-      <h1>UGV-IA</h1>
-      <p class="lead" data-t="lead">Un drone terrestre piloté par IA, du capteur à la décision humaine. L'IA propose, l'opérateur décide : rien ne se déclenche sans validation.</p>
-      <dl class="credit">
-        <dt data-t="d1">Rôle</dt><dd data-t="d1v"><strong>Auteur unique.</strong> Conception, code Python, entraînement des modèles, stand de démonstration et tous les supports.</dd>
-        <dt data-t="d2">Cadre</dt><dd data-t="d2v">Projet de cours d'intelligence artificielle, prévu en équipe, scénario militaire entièrement simulé.</dd>
-        <dt data-t="d3">Matériel</dt><dd data-t="d3v">PC portable avec GPU NVIDIA RTX 4050 (CUDA), tout fonctionne hors ligne.</dd>
-      </dl>
-      <div class="actions"><a class="btn primary" href="#demos" data-t="cta1">Essayer les démos</a><a class="btn" href="#resultats" data-t="cta2">Voir les résultats</a></div>
+<main id="top">
+  <div class="hero"><svg class="e3deco" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="96.5" y1="50.0" x2="99.8" y2="50.0" stroke="currentColor" stroke-width="1"/><line x1="94.9" y1="62.0" x2="98.1" y2="62.9" stroke="currentColor" stroke-width="1"/><line x1="90.3" y1="73.2" x2="93.1" y2="74.9" stroke="currentColor" stroke-width="1"/><line x1="82.9" y1="82.9" x2="85.2" y2="85.2" stroke="currentColor" stroke-width="1"/><line x1="73.2" y1="90.3" x2="74.9" y2="93.1" stroke="currentColor" stroke-width="1"/><line x1="62.0" y1="94.9" x2="62.9" y2="98.1" stroke="currentColor" stroke-width="1"/><line x1="50.0" y1="96.5" x2="50.0" y2="99.8" stroke="currentColor" stroke-width="1"/><line x1="38.0" y1="94.9" x2="37.1" y2="98.1" stroke="currentColor" stroke-width="1"/><line x1="26.8" y1="90.3" x2="25.1" y2="93.1" stroke="currentColor" stroke-width="1"/><line x1="17.1" y1="82.9" x2="14.8" y2="85.2" stroke="currentColor" stroke-width="1"/><line x1="9.7" y1="73.2" x2="6.9" y2="74.9" stroke="currentColor" stroke-width="1"/><line x1="5.1" y1="62.0" x2="1.9" y2="62.9" stroke="currentColor" stroke-width="1"/><line x1="3.5" y1="50.0" x2="0.2" y2="50.0" stroke="currentColor" stroke-width="1"/><line x1="5.1" y1="38.0" x2="1.9" y2="37.1" stroke="currentColor" stroke-width="1"/><line x1="9.7" y1="26.7" x2="6.9" y2="25.1" stroke="currentColor" stroke-width="1"/><line x1="17.1" y1="17.1" x2="14.8" y2="14.8" stroke="currentColor" stroke-width="1"/><line x1="26.7" y1="9.7" x2="25.1" y2="6.9" stroke="currentColor" stroke-width="1"/><line x1="38.0" y1="5.1" x2="37.1" y2="1.9" stroke="currentColor" stroke-width="1"/><line x1="50.0" y1="3.5" x2="50.0" y2="0.2" stroke="currentColor" stroke-width="1"/><line x1="62.0" y1="5.1" x2="62.9" y2="1.9" stroke="currentColor" stroke-width="1"/><line x1="73.2" y1="9.7" x2="74.9" y2="6.9" stroke="currentColor" stroke-width="1"/><line x1="82.9" y1="17.1" x2="85.2" y2="14.8" stroke="currentColor" stroke-width="1"/><line x1="90.3" y1="26.7" x2="93.1" y2="25.1" stroke="currentColor" stroke-width="1"/><line x1="94.9" y1="38.0" x2="98.1" y2="37.1" stroke="currentColor" stroke-width="1"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width=".8"/><line x1="50" x2="50" y1="12" y2="88" stroke="currentColor" stroke-width=".7" stroke-dasharray="3 1.6"/><line x1="12" x2="88" y1="50" y2="50" stroke="currentColor" stroke-width=".7" stroke-dasharray="3 1.6"/><circle cx="50.0" cy="29.0" r="10.2" fill="#E5490B" stroke="currentColor" stroke-width="2.0"/><circle cx="68.2" cy="39.5" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="68.2" cy="60.5" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="50.0" cy="71.0" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="31.8" cy="60.5" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="31.8" cy="39.5" r="10.2" fill="none" stroke="currentColor" stroke-width="2.0"/><circle cx="50" cy="50" r="2.6" fill="currentColor"/></svg>
+    <div class="bandline" aria-hidden="true"></div>
+    <p class="label" data-i18n="eyebrow"></p>
+    <h1>UGV-IA</h1>
+    <p class="lead" data-i18n="lead"></p>
+    <dl class="credit"><dt data-i18n="d1"></dt><dd data-i18n="d1v"></dd><dt data-i18n="d2"></dt><dd data-i18n="d2v"></dd><dt data-i18n="d3"></dt><dd data-i18n="d3v"></dd></dl>
+    <div class="actions">
+      <a class="btn primary" href="#demos" data-i18n="cta1"></a>
+      <a class="btn ghost" href="#resultats" data-i18n="cta2"></a>
     </div>
-    <figure class="shot">
-      <button type="button" data-img="ugv-ia/img/poster.webp" data-cap="cap1" aria-label="Agrandir le poster">
-        <img src="ugv-ia/img/poster-960.webp" srcset="ugv-ia/img/poster-960.webp 960w, ugv-ia/img/poster.webp 1920w" sizes="(max-width:900px) 94vw, 56vw" width="1920" height="1080" alt="Poster du projet UGV-IA : les six étapes Percevoir, Détecter, Fusionner, Naviguer, Décider, Tracer, et la boucle d'amélioration.">
-      </button>
-      <figcaption data-t="cap1">Poster de vulgarisation que j'ai conçu pour le stand : la chaîne complète en une affiche.</figcaption>
-    </figure>
   </div>
 
-  <section class="proofsec" aria-labelledby="h-chiffres">
-    <h2 id="h-chiffres" data-t="h0">En chiffres</h2>
+  <section id="chiffres" class="proofsec" aria-label="Chiffres">
+    <h2 data-i18n="proof_h"></h2>
     <div class="proof">
-      <div><span class="num">88,2 %</span><small data-t="n1">de confiance moyenne de YOLOv8 sur la classe « personne »</small></div>
-      <div><span class="num">−67 %</span><small data-t="n2">d'erreur de position quand le GPS est usurpé, alerte en 5 s environ</small></div>
-      <div><span class="num">8</span><small data-t="n3">drones coordonnés par un réseau PPO de 13 472 paramètres</small></div>
-      <div><span class="num">340</span><small data-t="n4">détections signées SHA-256, enregistrées puis relues dans les tests</small></div>
+      <div><span class="num n1">88,2 %</span><small data-i18n="l1"></small></div>
+      <div><span class="num n2">−67 %</span><small data-i18n="l2"></small></div>
+      <div><span class="num n3">8</span><small data-i18n="l3"></small></div>
+      <div><span class="num n1">340</span><small data-i18n="l4"></small></div>
     </div>
   </section>
 
   <section id="demos">
-    <h2 data-t="h7">Démos à essayer</h2>
-    <p class="intro" data-t="i7">Les démos du stand tournent directement dans le navigateur, sans rien installer. Un menu en bas à droite permet de passer d'une démo à l'autre et de revenir ici. Meilleur rendu sur ordinateur.</p>
+    <h2 data-i18n="demos_h"></h2>
+    <p class="intro" data-i18n="demos_i"></p>
     <div class="demos">
-      <article class="card demo">
-        <a class="thumb" href="ugv-ia/mission.html#auto" ><img src="ugv-ia/img/demo-mission.webp" width="960" height="600" loading="lazy" alt="Console de mission UGV-IA : carte de nuit, essaim de drones, demande de confirmation par un 2e drone."></a>
-        <h3 data-t="dm1t">Console de mission, pilote auto IA</h3>
-        <p data-t="dm1d">L'IA déploie l'essaim, traite chaque détection, demande la confirmation d'un 2<sup>e</sup> drone, encaisse brouillage et usurpation GPS, puis produit le rapport de mission. Tu peux aussi prendre la main, et ouvrir les deux briques réelles : détection YOLO et navigation PPO.</p>
-        <div class="actions"><a class="btn primary" href="ugv-ia/mission.html#auto" data-t="dm1a">Lancer le pilote auto</a><a class="btn" href="ugv-ia/mission.html" data-t="dm1b">Piloter moi-même</a></div>
-      </article>
-      <article class="card demo">
-        <a class="thumb" href="ugv-ia/mission.html#vision" ><img src="ugv-ia/img/demo-vision.webp" width="960" height="600" loading="lazy" alt="Vision YOLO : la même image aérienne analysée par YOLOv8n générique (13 objets) et par YOLOv8s fine-tuné (65 objets)."></a>
-        <h3 data-t="dm2t">Vision YOLO, avant et après fine-tuning</h3>
-        <p data-t="dm2d">La même image passe dans deux modèles : YOLOv8n générique contre mon YOLOv8s réentraîné sur VisDrone. Les cadres sont les vraies sorties de mes modèles, calculées à l'avance pour la version en ligne. Seuil de confiance et mode hybride se règlent en direct.</p>
-        <div class="actions"><a class="btn primary" href="ugv-ia/mission.html#vision" data-t="dm2a">Ouvrir la vision YOLO</a></div>
-      </article>
-      <article class="card demo">
-        <a class="thumb" href="ugv-ia/jeu.html#demo" ><img src="ugv-ia/img/demo-game.webp" width="960" height="600" loading="lazy" alt="Jeu de combat UGV-IA en écran scindé : deux drones pilotés par l'IA."></a>
-        <h3 data-t="dm3t">Jeu de combat, l'IA joue</h3>
-        <p data-t="dm3d">Sur le stand, le téléphone des visiteurs devenait la manette. Ici, regarde deux IA jouer en coopération, ou prends les commandes au clavier : ZQSD pour bouger, clic pour tirer.</p>
-        <div class="actions"><a class="btn primary" href="ugv-ia/jeu.html#demo" data-t="dm3a">Regarder l'IA jouer</a><a class="btn" href="ugv-ia/jeu.html" data-t="dm3b">Jouer</a></div>
-      </article>
+      <article class="card demo"><a class="thumb" href="ugv-ia/mission.html#auto"><img src="ugv-ia/img/demo-mission.webp" width="960" height="600" loading="lazy" alt="Console de mission UGV-IA : carte de nuit, essaim de drones, demande de confirmation par un second drone."></a><h3 data-i18n="dm1t"></h3><p data-i18n="dm1d"></p><div class="actions"><a class="btn primary" href="ugv-ia/mission.html#auto" data-i18n="dm1a"></a><a class="btn ghost" href="ugv-ia/mission.html" data-i18n="dm1b"></a></div></article>
+      <article class="card demo"><a class="thumb" href="ugv-ia/mission.html#vision"><img src="ugv-ia/img/demo-vision.webp" width="960" height="600" loading="lazy" alt="Détection YOLO : la même image aérienne analysée par YOLOv8n générique et par YOLOv8s fine-tuné."></a><h3 data-i18n="dm2t"></h3><p data-i18n="dm2d"></p><div class="actions"><a class="btn primary" href="ugv-ia/mission.html#vision" data-i18n="dm2a"></a></div></article>
+      <article class="card demo"><a class="thumb" href="ugv-ia/jeu.html#demo"><img src="ugv-ia/img/demo-game.webp" width="960" height="600" loading="lazy" alt="Jeu de combat UGV-IA en écran scindé : deux drones pilotés par l'IA."></a><h3 data-i18n="dm3t"></h3><p data-i18n="dm3d"></p><div class="actions"><a class="btn primary" href="ugv-ia/jeu.html#demo" data-i18n="dm3a"></a><a class="btn ghost" href="ugv-ia/jeu.html" data-i18n="dm3b"></a></div></article>
     </div>
-    <p class="note" data-t="i7b">Le scénario, les capteurs et le terrain sont simulés. La partie « vision » montre de vraies détections ; le reste illustre la chaîne de décision.</p>
+    <p class="note" data-i18n="demos_n"></p>
   </section>
 
   <section id="chaine">
-    <h2 data-t="h1">La chaîne en six étapes</h2>
-    <p class="intro" data-t="i1">À chaque détection, le drone suit les mêmes étapes, dans cet ordre. Chaque étape est marquée honnêtement : <b class="t-real">réel</b> quand elle est programmée et mesurée, <b class="t-sim">simulé</b> quand le matériel n'existe pas, <b class="t-demo">démo</b> quand elle est montrée en scénario.</p>
-    <div class="steps" id="steps"></div>
-    <p class="loop" data-t="loop"><b>Boucle d'amélioration.</b> Les images annotées et validées par des humains, y compris par les visiteurs du stand, servent à réentraîner YOLO.</p>
+    <h2 data-i18n="chain_h"></h2>
+    <p class="intro" data-i18n="chain_i"></p>
+    <figure class="fig"><button type="button" class="zoom" data-img="ugv-ia/img/poster.webp" data-cap="cap1"><img src="ugv-ia/img/poster-960.webp" srcset="ugv-ia/img/poster-960.webp 960w, ugv-ia/img/poster.webp 1920w" sizes="(max-width:980px) 94vw, 66vw" width="1920" height="1080" loading="lazy" alt="Poster UGV-IA : les six étapes Percevoir, Détecter, Fusionner, Naviguer, Décider, Tracer, et la boucle d'amélioration."></button><figcaption data-i18n="cap1"></figcaption></figure>
+    <div class="steps"><div class="step"><div class="top"><span class="mono">1</span><span class="st sim" data-i18n="st_sim"></span></div><h3 data-i18n="e1_t"></h3><p data-i18n="e1_d"></p><span class="how" data-i18n="e1_h"></span></div><div class="step"><div class="top"><span class="mono">2</span><span class="st real" data-i18n="st_real"></span></div><h3 data-i18n="e2_t"></h3><p data-i18n="e2_d"></p><span class="how" data-i18n="e2_h"></span></div><div class="step"><div class="top"><span class="mono">3</span><span class="st real" data-i18n="st_real"></span></div><h3 data-i18n="e3_t"></h3><p data-i18n="e3_d"></p><span class="how" data-i18n="e3_h"></span></div><div class="step"><div class="top"><span class="mono">4</span><span class="st real" data-i18n="st_real"></span></div><h3 data-i18n="e4_t"></h3><p data-i18n="e4_d"></p><span class="how" data-i18n="e4_h"></span></div><div class="step"><div class="top"><span class="mono">5</span><span class="st demo" data-i18n="st_demo"></span></div><h3 data-i18n="e5_t"></h3><p data-i18n="e5_d"></p><span class="how" data-i18n="e5_h"></span></div><div class="step"><div class="top"><span class="mono">6</span><span class="st real" data-i18n="st_real"></span></div><h3 data-i18n="e6_t"></h3><p data-i18n="e6_d"></p><span class="how" data-i18n="e6_h"></span></div></div>
+    <p class="loop" data-i18n="loop"></p>
   </section>
 
   <section id="role">
-    <h2 data-t="h2">Ce que j'ai réalisé</h2>
-    <p class="intro" data-t="i2">Le sujet était prévu pour une équipe. J'ai pris en charge l'ensemble du projet, de l'architecture au stand, en passant par chaque support présenté.</p>
+    <h2 data-i18n="role_h"></h2>
+    <p class="intro" data-i18n="role_i"></p>
     <div class="cards">
-      <article class="card"><h3 data-t="c1t">Les briques d'IA</h3>
-        <ul data-t="c1d"><li>Détection d'objets avec YOLOv8, réentraîné sur VisDrone (vues aériennes), avec un protocole d'évaluation dédié.</li><li>Fusion GPS et mouvement par filtre de Kalman étendu, détection d'usurpation par CUSUM.</li><li>Navigation par apprentissage par renforcement (PPO) et coordination d'un essaim de 8 drones.</li></ul>
-        <div class="tags"><span>Python</span><span>PyTorch</span><span>Ultralytics</span><span>stable-baselines3</span></div></article>
-      <article class="card"><h3 data-t="c2t">Décision et traçabilité</h3>
-        <ul data-t="c2d"><li>Protocole humain dans la boucle à trois niveaux : observer, confirmer avec un 2<sup>e</sup> drone, autoriser.</li><li>Coupe-circuit d'urgence.</li><li>Journal de décisions horodaté et signé SHA-256, base SQLite ou MongoDB, chiffrement Fernet.</li></ul>
-        <div class="tags"><span>SQLite</span><span>MongoDB</span><span>SHA-256</span><span>Fernet</span></div></article>
-      <article class="card"><h3 data-t="c3t">Le stand de démonstration</h3>
-        <ul data-t="c3d"><li>Tout tourne sur un seul PC, hors ligne. Les visiteurs rejoignent par QR code, sans rien installer.</li><li>Jeu coopératif à 1 ou 2 joueurs : le téléphone devient la manette, écran scindé en duo, classements séparés.</li><li>« Jeu de vérité » : les visiteurs annotent des images depuis leur téléphone pour enrichir le jeu de données de YOLO.</li><li>Vision YOLO en direct sur GPU, démos IA en pilotage automatique.</li></ul>
-        <div class="tags"><span>Flask</span><span>WebSocket</span><span>JavaScript</span><span>Docker</span></div></article>
-      <article class="card"><h3 data-t="c4t">Les supports</h3>
-        <ul data-t="c4d"><li>Poster de vulgarisation « Comment fonctionne notre IA ».</li><li>Page performances : chiffres mesurés et limites assumées.</li><li>Site du projet et console de mission simulée en HTML autonome.</li><li>Dépôt documenté, organisé par brique.</li></ul>
-        <div class="tags"><span>Design d'information</span><span>HTML / CSS</span><span>Vulgarisation</span></div></article>
+      <article class="card"><h3 data-i18n="c1t"></h3><ul><li data-i18n="c1a"></li><li data-i18n="c1b"></li><li data-i18n="c1c"></li></ul><div class="tags"><span>Python</span><span>PyTorch</span><span>Ultralytics</span><span>stable-baselines3</span></div></article>
+      <article class="card"><h3 data-i18n="c2t"></h3><ul><li data-i18n="c2a"></li><li data-i18n="c2b"></li><li data-i18n="c2c"></li></ul><div class="tags"><span>SQLite</span><span>MongoDB</span><span>SHA-256</span><span>Fernet</span></div></article>
+      <article class="card"><h3 data-i18n="c3t"></h3><ul><li data-i18n="c3a"></li><li data-i18n="c3b"></li><li data-i18n="c3c"></li><li data-i18n="c3d"></li></ul><div class="tags"><span>Flask</span><span>WebSocket</span><span>JavaScript</span><span>Docker</span></div></article>
+      <article class="card"><h3 data-i18n="c4t"></h3><ul><li data-i18n="c4a"></li><li data-i18n="c4b"></li><li data-i18n="c4c"></li><li data-i18n="c4d"></li></ul><div class="tags"><span>HTML / CSS</span><span>Design d'information</span></div></article>
     </div>
   </section>
 
   <section id="resultats">
-    <h2 data-t="h3">Résultats mesurés</h2>
-    <p class="intro" data-t="i3">Toutes les mesures viennent de tests sur ma machine (RTX 4050, CUDA). Les capteurs et le terrain restent simulés.</p>
-    <div class="bars">
-      <h3 data-t="b0">Réentraînement sur VisDrone</h3>
-      <div id="bars"></div>
-      <p class="note" data-t="b1">Environ 41 minutes d'entraînement. Le modèle plus grand (s) fait nettement mieux que le petit (n). Il reste meilleur sur les vues de drone que sur les photos prises au sol, d'où un mode hybride.</p>
-    </div>
-    <div class="scroll"><table>
-      <thead><tr><th data-t="th1">Brique</th><th data-t="th2">Méthode</th><th data-t="th3">Résultat</th></tr></thead>
-      <tbody>
-        <tr><td data-t="r1a">Détection</td><td data-t="r1b">YOLOv8n, classe « personne »</td><td data-t="r1c">88,2 % (56,3 à 93,6)</td></tr>
-        <tr><td data-t="r2a">Fusion de capteurs</td><td data-t="r2b">EKF contre centrale inertielle seule</td><td data-t="r2c">−55,4 % d'erreur</td></tr>
-        <tr><td data-t="r3a">GPS usurpé</td><td data-t="r3b">EKF + détecteur CUSUM</td><td data-t="r3c">−67,4 %, ≈ 5 s</td></tr>
-        <tr><td data-t="r4a">Navigation</td><td data-t="r4b">PPO (2 × 64, tanh) contre agent aléatoire</td><td data-t="r4c">35 pas contre 151</td></tr>
-        <tr><td data-t="r5a">Traçabilité</td><td data-t="r5b">Journal signé, relu en test</td><td data-t="r5c">340 détections</td></tr>
-      </tbody>
+    <h2 data-i18n="res_h"></h2>
+    <p class="intro" data-i18n="res_i"></p>
+    <div class="card"><h3 data-i18n="b0"></h3><div class="bars" id="bars"></div><p class="note" data-i18n="b1"></p></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th data-i18n="th1"></th><th data-i18n="th2"></th><th data-i18n="th3"></th></tr></thead>
+      <tbody><tr><td data-i18n="r1a"></td><td data-i18n="r1b"></td><td data-i18n="r1c"></td></tr><tr><td data-i18n="r2a"></td><td data-i18n="r2b"></td><td data-i18n="r2c"></td></tr><tr><td data-i18n="r3a"></td><td data-i18n="r3b"></td><td data-i18n="r3c"></td></tr><tr><td data-i18n="r4a"></td><td data-i18n="r4b"></td><td data-i18n="r4c"></td></tr><tr><td data-i18n="r5a"></td><td data-i18n="r5b"></td><td data-i18n="r5c"></td></tr></tbody>
     </table></div>
-    <figure class="shot">
-      <button type="button" data-img="ugv-ia/img/performances.webp" data-cap="cap2" aria-label="Agrandir la page performances">
-        <img src="ugv-ia/img/performances-960.webp" srcset="ugv-ia/img/performances-960.webp 960w, ugv-ia/img/performances.webp 1920w" sizes="(max-width:980px) 94vw, 66vw" width="1920" height="1080" loading="lazy" alt="Page performances du projet : détection 88,2 %, barres mAP VisDrone, fusion GPS −67 %, 8 drones PPO, 340 détections, limites.">
-      </button>
-      <figcaption data-t="cap2">Page performances affichée sur le stand, que j'ai rédigée et mise en page.</figcaption>
-    </figure>
+    <figure class="fig"><button type="button" class="zoom" data-img="ugv-ia/img/performances.webp" data-cap="cap2"><img src="ugv-ia/img/performances-960.webp" srcset="ugv-ia/img/performances-960.webp 960w, ugv-ia/img/performances.webp 1920w" sizes="(max-width:980px) 94vw, 66vw" width="1920" height="1080" loading="lazy" alt="Page performances UGV-IA : détection 88,2 %, barres mAP VisDrone, fusion GPS −67 %, 8 drones PPO, 340 détections, limites."></button><figcaption data-i18n="cap2"></figcaption></figure>
   </section>
 
   <section id="limites">
-    <h2 data-t="h4">Limites et éthique</h2>
+    <h2 data-i18n="lim_h"></h2>
     <div class="two">
-      <div><h3 data-t="l0">Limites, dites franchement</h3>
-        <ul class="lim" data-t="l1"><li>Capteurs (LiDAR, thermique, GPS précis) et terrain simulés.</li><li>Un mAP50 de 0,29 reste modeste : ce n'est pas un système opérationnel.</li><li>Briques testées sur du vrai matériel informatique, pas encore sur un vrai robot.</li></ul></div>
-      <div><h3 data-t="m0">Ce que l'IA ne fait pas</h3>
-        <ul class="lim no" data-t="m1"><li>Elle ne déclenche rien sans validation humaine.</li><li>Elle ne remplace pas le jugement d'un opérateur.</li><li>Elle n'est pas déployée : contexte pédagogique, sans détail d'armement.</li></ul></div>
+      <div><h3 data-i18n="l0"></h3><ul class="lim"><li data-i18n="la"></li><li data-i18n="lb"></li><li data-i18n="lc"></li></ul></div>
+      <div><h3 data-i18n="m0"></h3><ul class="lim no"><li data-i18n="ma"></li><li data-i18n="mb"></li><li data-i18n="mc"></li></ul></div>
     </div>
   </section>
 
   <section id="apport">
-    <h2 data-t="h5">Ce que ce projet montre</h2>
-    <div class="skills">
-      <div><h3 data-t="s1t">Mener seul de bout en bout</h3><p data-t="s1d">Cadrer, construire six briques techniques, les intégrer et les présenter dans les délais d'un projet de cours.</p></div>
-      <div><h3 data-t="s2t">Mesurer avant d'affirmer</h3><p data-t="s2d">Chaque chiffre vient d'un test reproductible, et chaque limite est écrite à côté.</p></div>
-      <div><h3 data-t="s3t">IA responsable</h3><p data-t="s3d">Humain dans la boucle, coupe-circuit et preuve signée de chaque décision, dès la conception.</p></div>
-      <div><h3 data-t="s4t">Rendre l'IA compréhensible</h3><p data-t="s4d">Un stand grand public où l'on joue, on annote et on voit l'IA travailler en direct.</p></div>
-    </div>
+    <h2 data-i18n="sk_h"></h2>
+    <div class="skills"><div><h3 data-i18n="s1t"></h3><p data-i18n="s1d"></p></div><div><h3 data-i18n="s2t"></h3><p data-i18n="s2d"></p></div><div><h3 data-i18n="s3t"></h3><p data-i18n="s3d"></p></div><div><h3 data-i18n="s4t"></h3><p data-i18n="s4d"></p></div></div>
   </section>
 
   <section id="contact">
-    <h2 data-t="h6">Contact</h2>
-    <p class="intro" data-t="i6">Je cherche un stage ingénieur de 3 à 5 mois en 2027, en IA appliquée, développement ou gestion de projet. Écrivez-moi pour en parler.</p>
-    <span class="mail">mathieuboutinon972@gmail.com</span>
-    <div class="actions">
-      <a class="btn primary" href="https://www.linkedin.com/in/mathieu-boutinon/" target="_blank" rel="noopener" data-t="a1">Mon profil LinkedIn</a>
-      <button type="button" class="btn" id="copy" data-t="a2">Copier l'adresse</button>
-      <a class="btn" href="mailto:mathieuboutinon972@gmail.com" data-t="a3">Ouvrir ma messagerie</a>
+    <h2 data-i18n="contact_h"></h2>
+    <div class="contact">
+      <p class="intro" data-i18n="contact_p"></p>
+      <span class="mail" id="mail">mathieuboutinon972@gmail.com</span>
+      <div class="actions">
+        <a class="btn primary" href="https://www.linkedin.com/in/mathieu-boutinon/" target="_blank" rel="noopener" data-umami-event="linkedin" data-i18n="linkedin"></a>
+        <a class="btn ghost" href="cv/CV_Mathieu_Boutinon_Dev_FR.pdf" data-cv="Dev" data-i18n="cv_btn" target="_blank" rel="noopener"></a>
+        <button type="button" class="btn ghost" id="copy" data-i18n="copy" data-umami-event="copie-adresse"></button>
+        <a class="btn ghost" href="mailto:mathieuboutinon972@gmail.com" data-i18n="mailto" data-umami-event="messagerie"></a>
+      </div>
+      <p class="status" id="status" role="status"></p>
     </div>
-    <p class="status" id="status" role="status"></p>
   </section>
 </main>
-<footer><div class="wrap" data-t="foot">UGV-IA · projet de cours, conçu, codé et présenté par Mathieu Boutinon · scénario simulé, aucun usage opérationnel.</div></footer>
+<footer><span class="rei" lang="ja" aria-hidden="true" data-kj="rei">礼</span><a href="index.html" data-i18n="nav_home"></a> · <a href="developpement.html" data-i18n="nav_dev2"></a> · <a href="projet.html" data-i18n="nav_pm"></a> · Mathieu Boutinon · EPF · CEA<br><small data-i18n="privacy"></small></footer>
+</div>
 
-<dialog id="zoom" aria-label="Image agrandie">
-  <div class="bar2"><span id="zcap"></span><button type="button" class="btn" id="zclose" data-t="close">Fermer</button></div>
-  <img id="zimg" alt="">
-</dialog>
-
+<dialog id="zoomdlg"><div class="zb"><span id="zcap"></span><button type="button" class="btn ghost" id="zclose" data-i18n="close"></button></div><img id="zimg" alt=""></dialog>
 <script>
-{
-const steps=[
- ["sim","Percevoir","Le drone observe son environnement : caméra visible et thermique, LiDAR, GPS. Premier tri à bord.","Capteurs simulés",
-  "Perceive","The vehicle observes its surroundings: visible and thermal camera, LiDAR, GPS. First filtering on board.","Simulated sensors"],
- ["real","Détecter","YOLO repère les cibles et encadre chaque objet avec une classe et un score de confiance.","YOLOv8 réentraîné sur VisDrone",
-  "Detect","YOLO spots targets and boxes each object with a class and a confidence score.","YOLOv8 retrained on VisDrone"],
- ["real","Fusionner","Croiser les capteurs pour se situer et repérer un GPS brouillé ou usurpé.","Filtre de Kalman étendu, CUSUM",
-  "Fuse","Cross sensors to self-locate and catch a jammed or spoofed GPS.","Extended Kalman filter, CUSUM"],
- ["real","Naviguer","Un agent apprend par récompenses : explorer, éviter les obstacles, coordonner l'essaim.","PPO, essaim de 8 drones",
-  "Navigate","An agent learns from rewards: explore, avoid obstacles, coordinate the swarm.","PPO, swarm of 8 vehicles"],
- ["demo","Décider","L'humain reste dans la boucle : observer, confirmer avec un 2e drone, autoriser.","Protocole à 3 niveaux, coupe-circuit",
-  "Decide","The human stays in the loop: observe, confirm with a 2nd vehicle, authorise.","3-level protocol, kill switch"],
- ["real","Tracer","Chaque décision est horodatée, signée et rattachée à l'opérateur. Le rapport de mission en découle.","Journal SHA-256, SQLite / MongoDB",
-  "Trace","Every decision is time-stamped, signed and tied to the operator. The mission report follows.","SHA-256 log, SQLite / MongoDB"]];
-const tagName={fr:{real:"Réel",sim:"Simulé",demo:"Démo"},en:{real:"Real",sim:"Simulated",demo:"Demo"}};
-const bars=[{fr:"mAP50 · YOLOv8n",en:"mAP50 · YOLOv8n",v:.203,alt:1},{fr:"mAP50 · YOLOv8s",en:"mAP50 · YOLOv8s",v:.292},{fr:"mAP50-95 · YOLOv8s",en:"mAP50-95 · YOLOv8s",v:.174},{fr:"Rappel · YOLOv8s",en:"Recall · YOLOv8s",v:.375}];
-const EN={nav0:"Developer profile",nav6:"Demos",cta1:"Try the demos",cta2:"See the results",
-h7:"Demos to try",i7:"The stand demos run right in the browser, nothing to install. A menu at the bottom right lets you switch between demos and come back here. Best viewed on a computer.",
-dm1t:"Mission console, AI autopilot",dm1d:"The AI deploys the swarm, handles each detection, asks a 2nd vehicle to confirm, rides out GPS jamming and spoofing, then writes the mission report. You can also take over, and open the two real components: YOLO detection and PPO navigation.",dm1a:"Start the autopilot",dm1b:"Fly it myself",
-dm2t:"YOLO vision, before and after fine-tuning",dm2d:"The same image goes through two models: generic YOLOv8n versus my YOLOv8s retrained on VisDrone. The boxes are the real outputs of my models, computed in advance for the online version. Confidence threshold and hybrid mode are adjustable live.",dm2a:"Open YOLO vision",
-dm3t:"Combat game, the AI plays",dm3d:"On the stand, visitors' phones became the controller. Here, watch two AIs play together, or take the controls with the keyboard: ZQSD keys (AZERTY layout) to move, click to shoot.",dm3a:"Watch the AI play",dm3b:"Play",
-i7b:"The scenario, sensors and terrain are simulated. The vision part shows real detections; the rest illustrates the decision chain.",
-nav1:"The pipeline",nav2:"My role",nav3:"Results",nav4:"Limits",nav5:"Contact",
-kick:"Case study · applied AI",
-lead:"An AI-piloted ground vehicle, from sensor to human decision. The AI proposes, the operator decides: nothing fires without validation.",
-d1:"Role",d1v:"<strong>Sole author.</strong> Design, Python code, model training, demo stand and every presentation material.",
-d2:"Context",d2v:"Artificial intelligence course project, scoped for a team, fully simulated military scenario.",
-d3:"Hardware",d3v:"Laptop with an NVIDIA RTX 4050 GPU (CUDA), everything runs offline.",
-cap1:"Explainer poster I designed for the stand: the whole pipeline on one sheet.",
-h0:"In figures",n1:"mean YOLOv8 confidence on the “person” class",n2:"position error when GPS is spoofed, alert in about 5 s",n3:"vehicles coordinated by a 13,472-parameter PPO network",n4:"SHA-256-signed detections, logged then read back in tests",
-h1:"Six-step pipeline",i1:"For every detection the vehicle runs the same steps, in order. Each one is labelled honestly: <b class=\"t-real\">real</b> when coded and measured, <b class=\"t-sim\">simulated</b> when the hardware doesn't exist, <b class=\"t-demo\">demo</b> when shown as a scenario.",
-loop:"<b>Improvement loop.</b> Images annotated and validated by humans, including stand visitors, are used to retrain YOLO.",
-h2:"What I built",i2:"The brief was meant for a team. I took on the whole project, from architecture to the stand, including every material presented.",
-c1t:"The AI components",c1d:"<li>Object detection with YOLOv8, retrained on VisDrone (aerial views), with a dedicated evaluation protocol.</li><li>GPS and motion fusion with an extended Kalman filter, spoofing detection with CUSUM.</li><li>Reinforcement-learning navigation (PPO) and coordination of an 8-vehicle swarm.</li>",
-c2t:"Decision and traceability",c2d:"<li>Three-level human-in-the-loop protocol: observe, confirm with a 2nd vehicle, authorise.</li><li>Emergency kill switch.</li><li>Time-stamped, SHA-256-signed decision log, SQLite or MongoDB, Fernet encryption.</li>",
-c3t:"The demo stand",c3d:"<li>Everything runs on one PC, offline. Visitors join with a QR code, nothing to install.</li><li>1- or 2-player co-op game: the phone becomes the controller, split screen in duo, separate leaderboards.</li><li>“Ground truth game”: visitors annotate images from their phone to grow YOLO's training set.</li><li>Live YOLO vision on GPU, self-running AI demos.</li>",
-c4t:"The materials",c4d:"<li>Explainer poster “How our AI works”.</li><li>Performance sheet: measured figures and stated limits.</li><li>Project website and simulated mission console as standalone HTML.</li><li>Documented repository, organised by component.</li>",
-h3:"Measured results",i3:"All measurements come from tests on my machine (RTX 4050, CUDA). Sensors and terrain remain simulated.",
-b0:"Retraining on VisDrone",b1:"About 41 minutes of training. The larger model (s) clearly beats the small one (n). It stays better on drone views than on ground-level photos, hence a hybrid mode.",
-th1:"Component",th2:"Method",th3:"Result",
-r1a:"Detection",r1b:"YOLOv8n, “person” class",r1c:"88.2% (56.3 to 93.6)",
-r2a:"Sensor fusion",r2b:"EKF vs inertial unit alone",r2c:"−55.4% error",
-r3a:"Spoofed GPS",r3b:"EKF + CUSUM detector",r3c:"−67.4%, ≈ 5 s",
-r4a:"Navigation",r4b:"PPO (2 × 64, tanh) vs random agent",r4c:"35 steps vs 151",
-r5a:"Traceability",r5b:"Signed log, read back in tests",r5c:"340 detections",
-cap2:"Performance sheet shown on the stand, which I wrote and laid out.",
-h4:"Limits and ethics",l0:"Limits, stated plainly",l1:"<li>Sensors (LiDAR, thermal, precise GPS) and terrain are simulated.</li><li>An mAP50 of 0.29 is modest: this is not an operational system.</li><li>Components tested on real computer hardware, not yet on a real robot.</li>",
-m0:"What the AI does not do",m1:"<li>It triggers nothing without human validation.</li><li>It does not replace an operator's judgement.</li><li>It is not deployed: teaching context, no weapon details.</li>",
-h5:"What this project shows",s1t:"Owning it end to end",s1d:"Scoping, building six technical components, integrating and presenting them within a course project's deadline.",
-s2t:"Measure before claiming",s2d:"Every figure comes from a reproducible test, with each limit written next to it.",
-s3t:"Responsible AI",s3d:"Human in the loop, kill switch and signed proof of every decision, by design.",
-s4t:"Making AI understandable",s4d:"A public stand where people play, annotate and watch the AI work live.",
-h6:"Contact",i6:"I'm looking for a 3 to 5-month engineering internship in 2027, in applied AI, software development or project management. Write to me to talk it through.",
-a1:"My LinkedIn profile",a2:"Copy address",a3:"Open my mail app",close:"Close",
-foot:"UGV-IA · course project, designed, coded and presented by Mathieu Boutinon · simulated scenario, no operational use."};
-const msg={fr:["Adresse copiée.","Copie impossible : sélectionnez l'adresse ci-dessus."],en:["Address copied.","Copy failed: select the address above."]};
-const FR={};
-document.querySelectorAll('[data-t]').forEach(e=>FR[e.dataset.t]=e.innerHTML);
-let lang='fr';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function render(){
-  const o=lang==='en'?4:1;
-  document.getElementById('steps').innerHTML=steps.map((s,i)=>`<article class="step"><div class="n"><span>${i+1}</span><span class="tag t-${s[0]}">${tagName[lang][s[0]]}</span></div><h3>${esc(s[o])}</h3><p>${esc(s[o+1])}</p><p class="how">${esc(s[o+2])}</p></article>`).join('');
-  document.getElementById('bars').innerHTML=bars.map(b=>{const t=b.v.toFixed(3);
-    return `<div class="bar${b.alt?' alt':''}"><span>${esc(b[lang])}</span><span class="tr"><i style="width:${b.v*100}%"></i></span><output>${lang==='fr'?t.replace('.',','):t}</output></div>`}).join('');
+const I18N = {
+"fr": {
+"cv_link": "CV (PDF)",
+"cv_btn": "Télécharger mon CV",
+"privacy": "Mesure d'audience anonyme, sans cookie (Umami).",
+"nav_home": "Accueil",
+"nav_pm": "Profil gestion de projet",
+"nav_dev": "Profil développement",
+"nav_dev2": "Profil développement",
+"nav_demos": "Démos",
+"nav_chain": "La chaîne",
+"nav_results": "Résultats",
+"nav_contact": "Contact",
+"eyebrow": "Étude de cas · IA appliquée",
+"lead": "Un drone terrestre piloté par IA, du capteur à la décision humaine. L'IA propose, l'opérateur décide : rien ne se déclenche sans validation.",
+"d1": "Rôle",
+"d1v": "Auteur unique : conception, code Python, entraînement des modèles, stand de démonstration et tous les supports.",
+"d2": "Cadre",
+"d2v": "Projet de cours d'intelligence artificielle, scénario militaire entièrement simulé.",
+"d3": "Matériel",
+"d3v": "PC portable avec GPU NVIDIA RTX 4050 (CUDA), tout fonctionne hors ligne.",
+"cta1": "Essayer les démos",
+"cta2": "Voir les résultats",
+"proof_h": "En chiffres",
+"l1": "de confiance moyenne de YOLOv8 sur la classe « personne »",
+"l2": "d'erreur de position quand le GPS est usurpé, alerte en 5 s environ",
+"l3": "drones coordonnés par un réseau PPO de 13 472 paramètres",
+"l4": "détections signées SHA-256, enregistrées puis relues dans les tests",
+"demos_h": "Démos à essayer",
+"demos_i": "Les démos du stand tournent directement dans le navigateur, sans rien installer. Un menu en bas à droite permet de passer d'une démo à l'autre et de revenir ici. Meilleur rendu sur ordinateur.",
+"dm1t": "Console de mission, pilote auto IA",
+"dm1d": "L'IA déploie l'essaim, traite chaque détection, demande la confirmation d'un 2e drone, encaisse brouillage et usurpation GPS, puis produit le rapport de mission. Tu peux aussi prendre la main, et ouvrir les deux briques réelles : détection YOLO et navigation PPO.",
+"dm1a": "Lancer le pilote auto",
+"dm1b": "Piloter moi-même",
+"dm2t": "Détection YOLO, avant et après fine-tuning",
+"dm2d": "La même image passe dans deux modèles : YOLOv8n générique contre mon YOLOv8s réentraîné sur VisDrone. Les cadres sont les vraies sorties de mes modèles, calculées à l'avance pour la version en ligne. Seuil de confiance et mode hybride se règlent en direct.",
+"dm2a": "Ouvrir la détection YOLO",
+"dm3t": "Jeu de combat, l'IA joue",
+"dm3d": "Sur le stand, le téléphone des visiteurs devenait la manette. Ici, regarde deux IA jouer en coopération, ou prends les commandes au clavier : ZQSD pour bouger, clic pour tirer.",
+"dm3a": "Regarder l'IA jouer",
+"dm3b": "Jouer",
+"demos_n": "Le scénario, les capteurs et le terrain sont simulés. La détection montre de vraies sorties de modèles ; le reste illustre la chaîne de décision.",
+"chain_h": "La chaîne en six étapes",
+"chain_i": "À chaque détection, le drone suit les mêmes étapes, dans cet ordre. Chaque étape est marquée honnêtement : réel quand elle est programmée et mesurée, simulé quand le matériel n'existe pas, démo quand elle est montrée en scénario.",
+"cap1": "Poster de vulgarisation que j'ai conçu pour le stand. Cliquer pour agrandir.",
+"st_real": "Réel",
+"st_sim": "Simulé",
+"st_demo": "Démo",
+"e1_t": "Percevoir",
+"e1_d": "Le drone observe son environnement : caméra visible et thermique, LiDAR, GPS. Premier tri à bord.",
+"e1_h": "Capteurs simulés",
+"e2_t": "Détecter",
+"e2_d": "YOLO repère les cibles et encadre chaque objet avec une classe et un score de confiance.",
+"e2_h": "YOLOv8 réentraîné sur VisDrone",
+"e3_t": "Fusionner",
+"e3_d": "Croiser les capteurs pour se situer et repérer un GPS brouillé ou usurpé.",
+"e3_h": "Filtre de Kalman étendu, CUSUM",
+"e4_t": "Naviguer",
+"e4_d": "Un agent apprend par récompenses : explorer, éviter les obstacles, coordonner l'essaim.",
+"e4_h": "PPO, essaim de 8 drones",
+"e5_t": "Décider",
+"e5_d": "L'humain reste dans la boucle : observer, confirmer avec un 2e drone, autoriser.",
+"e5_h": "Protocole à 3 niveaux, coupe-circuit",
+"e6_t": "Tracer",
+"e6_d": "Chaque décision est horodatée, signée et rattachée à l'opérateur. Le rapport de mission en découle.",
+"e6_h": "Journal SHA-256, SQLite / MongoDB",
+"loop": "Boucle d'amélioration : les images annotées et validées par des humains, y compris par les visiteurs du stand, servent à réentraîner YOLO.",
+"role_h": "Ce que j'ai réalisé",
+"role_i": "Le sujet était prévu pour une équipe. J'ai pris en charge l'ensemble du projet, de l'architecture au stand, en passant par chaque support présenté.",
+"c1t": "Les briques d'IA",
+"c1a": "Détection d'objets avec YOLOv8, réentraîné sur VisDrone (vues aériennes), avec un protocole d'évaluation dédié.",
+"c1b": "Fusion GPS et mouvement par filtre de Kalman étendu, détection d'usurpation par CUSUM.",
+"c1c": "Navigation par apprentissage par renforcement (PPO) et coordination d'un essaim de 8 drones.",
+"c2t": "Décision et traçabilité",
+"c2a": "Protocole humain dans la boucle à trois niveaux : observer, confirmer avec un 2e drone, autoriser.",
+"c2b": "Coupe-circuit d'urgence.",
+"c2c": "Journal de décisions horodaté et signé SHA-256, base SQLite ou MongoDB, chiffrement Fernet.",
+"c3t": "Le stand de démonstration",
+"c3a": "Tout tourne sur un seul PC, hors ligne. Les visiteurs rejoignent par QR code, sans rien installer.",
+"c3b": "Jeu coopératif à 1 ou 2 joueurs : le téléphone devient la manette, écran scindé en duo, classements séparés.",
+"c3c": "« Jeu de vérité » : les visiteurs annotent des images depuis leur téléphone pour enrichir le jeu de données de YOLO.",
+"c3d": "Vision YOLO en direct sur GPU, démos IA en pilotage automatique.",
+"c4t": "Les supports",
+"c4a": "Poster de vulgarisation « Comment fonctionne notre IA ».",
+"c4b": "Page performances : chiffres mesurés et limites assumées.",
+"c4c": "Site du projet et console de mission simulée en HTML autonome.",
+"c4d": "Dépôt documenté, organisé par brique.",
+"res_h": "Résultats mesurés",
+"res_i": "Toutes les mesures viennent de tests sur ma machine (RTX 4050, CUDA). Les capteurs et le terrain restent simulés.",
+"b0": "Réentraînement sur VisDrone",
+"b1": "Environ 41 minutes d'entraînement. Le modèle plus grand (s) fait nettement mieux que le petit (n). Il reste meilleur sur les vues de drone que sur les photos prises au sol, d'où un mode hybride.",
+"recall": "Rappel",
+"th1": "Brique",
+"th2": "Méthode",
+"th3": "Résultat",
+"r1a": "Détection",
+"r1b": "YOLOv8n, classe « personne »",
+"r1c": "88,2 % (56,3 à 93,6)",
+"r2a": "Fusion de capteurs",
+"r2b": "EKF contre centrale inertielle seule",
+"r2c": "−55,4 % d'erreur",
+"r3a": "GPS usurpé",
+"r3b": "EKF + détecteur CUSUM",
+"r3c": "−67,4 %, ≈ 5 s",
+"r4a": "Navigation",
+"r4b": "PPO (2 × 64, tanh) contre agent aléatoire",
+"r4c": "35 pas contre 151",
+"r5a": "Traçabilité",
+"r5b": "Journal signé, relu en test",
+"r5c": "340 détections",
+"cap2": "Page performances affichée sur le stand, que j'ai rédigée et mise en page. Cliquer pour agrandir.",
+"lim_h": "Limites et éthique",
+"l0": "Limites, dites franchement",
+"la": "Capteurs (LiDAR, thermique, GPS précis) et terrain simulés.",
+"lb": "Un mAP50 de 0,29 reste modeste : ce n'est pas un système opérationnel.",
+"lc": "Briques testées sur du vrai matériel informatique, pas encore sur un vrai robot.",
+"m0": "Ce que l'IA ne fait pas",
+"ma": "Elle ne déclenche rien sans validation humaine.",
+"mb": "Elle ne remplace pas le jugement d'un opérateur.",
+"mc": "Elle n'est pas déployée : contexte pédagogique, sans détail d'armement.",
+"sk_h": "Ce que ce projet montre",
+"s1t": "Mener seul de bout en bout",
+"s1d": "Cadrer, construire six briques techniques, les intégrer et les présenter dans les délais d'un projet de cours.",
+"s2t": "Mesurer avant d'affirmer",
+"s2d": "Chaque chiffre vient d'un test reproductible, et chaque limite est écrite à côté.",
+"s3t": "IA responsable",
+"s3d": "Humain dans la boucle, coupe-circuit et preuve signée de chaque décision, dès la conception.",
+"s4t": "Rendre l'IA compréhensible",
+"s4d": "Un stand grand public où l'on joue, on annote et on voit l'IA travailler en direct.",
+"contact_h": "Contact",
+"contact_p": "Je cherche un stage ingénieur de 3 à 5 mois en 2027, en IA appliquée, développement ou gestion de projet. Écrivez-moi pour en parler.",
+"copy": "Copier l'adresse",
+"mailto": "Ouvrir ma messagerie",
+"linkedin": "Mon profil LinkedIn",
+"copied": "Adresse copiée.",
+"copyfail": "La copie n'est pas disponible ici : l'adresse est sélectionnée, copiez-la avec Ctrl+C.",
+"close": "Fermer"
+},
+"en": {
+"cv_link": "CV (PDF)",
+"cv_btn": "Download my CV",
+"privacy": "Anonymous, cookie-free audience measurement (Umami).",
+"nav_home": "Home",
+"nav_pm": "Project management profile",
+"nav_dev": "Developer profile",
+"nav_dev2": "Developer profile",
+"nav_demos": "Demos",
+"nav_chain": "The pipeline",
+"nav_results": "Results",
+"nav_contact": "Contact",
+"eyebrow": "Case study · applied AI",
+"lead": "An AI-piloted ground vehicle, from sensor to human decision. The AI proposes, the operator decides: nothing fires without validation.",
+"d1": "Role",
+"d1v": "Sole author: design, Python code, model training, demo stand and every presentation material.",
+"d2": "Context",
+"d2v": "Artificial intelligence course project, fully simulated military scenario.",
+"d3": "Hardware",
+"d3v": "Laptop with an NVIDIA RTX 4050 GPU (CUDA), everything runs offline.",
+"cta1": "Try the demos",
+"cta2": "See the results",
+"proof_h": "In figures",
+"l1": "mean YOLOv8 confidence on the “person” class",
+"l2": "position error when GPS is spoofed, alert in about 5 s",
+"l3": "vehicles coordinated by a 13,472-parameter PPO network",
+"l4": "SHA-256-signed detections, logged then read back in tests",
+"demos_h": "Demos to try",
+"demos_i": "The stand demos run right in the browser, nothing to install. A menu at the bottom right lets you switch between demos and come back here. Best viewed on a computer.",
+"dm1t": "Mission console, AI autopilot",
+"dm1d": "The AI deploys the swarm, handles each detection, asks a 2nd vehicle to confirm, rides out GPS jamming and spoofing, then writes the mission report. You can also take over, and open the two real components: YOLO detection and PPO navigation.",
+"dm1a": "Start the autopilot",
+"dm1b": "Fly it myself",
+"dm2t": "YOLO detection, before and after fine-tuning",
+"dm2d": "The same image goes through two models: generic YOLOv8n versus my YOLOv8s retrained on VisDrone. The boxes are the real outputs of my models, computed in advance for the online version. Confidence threshold and hybrid mode are adjustable live.",
+"dm2a": "Open YOLO detection",
+"dm3t": "Combat game, the AI plays",
+"dm3d": "On the stand, visitors' phones became the controller. Here, watch two AIs play together, or take the controls with the keyboard: ZQSD keys (AZERTY layout) to move, click to shoot.",
+"dm3a": "Watch the AI play",
+"dm3b": "Play",
+"demos_n": "The scenario, sensors and terrain are simulated. Detection shows real model outputs; the rest illustrates the decision chain.",
+"chain_h": "Six-step pipeline",
+"chain_i": "For every detection the vehicle runs the same steps, in order. Each one is labelled honestly: real when coded and measured, simulated when the hardware doesn't exist, demo when shown as a scenario.",
+"cap1": "Explainer poster I designed for the stand. Click to enlarge.",
+"st_real": "Real",
+"st_sim": "Simulated",
+"st_demo": "Demo",
+"e1_t": "Perceive",
+"e1_d": "The vehicle observes its surroundings: visible and thermal camera, LiDAR, GPS. First filtering on board.",
+"e1_h": "Simulated sensors",
+"e2_t": "Detect",
+"e2_d": "YOLO spots targets and boxes each object with a class and a confidence score.",
+"e2_h": "YOLOv8 retrained on VisDrone",
+"e3_t": "Fuse",
+"e3_d": "Cross sensors to self-locate and catch a jammed or spoofed GPS.",
+"e3_h": "Extended Kalman filter, CUSUM",
+"e4_t": "Navigate",
+"e4_d": "An agent learns from rewards: explore, avoid obstacles, coordinate the swarm.",
+"e4_h": "PPO, swarm of 8 vehicles",
+"e5_t": "Decide",
+"e5_d": "The human stays in the loop: observe, confirm with a 2nd vehicle, authorise.",
+"e5_h": "3-level protocol, kill switch",
+"e6_t": "Trace",
+"e6_d": "Every decision is time-stamped, signed and tied to the operator. The mission report follows.",
+"e6_h": "SHA-256 log, SQLite / MongoDB",
+"loop": "Improvement loop: images annotated and validated by humans, including stand visitors, are used to retrain YOLO.",
+"role_h": "What I built",
+"role_i": "The brief was meant for a team. I took on the whole project, from architecture to the stand, including every material presented.",
+"c1t": "The AI components",
+"c1a": "Object detection with YOLOv8, retrained on VisDrone (aerial views), with a dedicated evaluation protocol.",
+"c1b": "GPS and motion fusion with an extended Kalman filter, spoofing detection with CUSUM.",
+"c1c": "Reinforcement-learning navigation (PPO) and coordination of an 8-vehicle swarm.",
+"c2t": "Decision and traceability",
+"c2a": "Three-level human-in-the-loop protocol: observe, confirm with a 2nd vehicle, authorise.",
+"c2b": "Emergency kill switch.",
+"c2c": "Time-stamped, SHA-256-signed decision log, SQLite or MongoDB, Fernet encryption.",
+"c3t": "The demo stand",
+"c3a": "Everything runs on one PC, offline. Visitors join with a QR code, nothing to install.",
+"c3b": "1- or 2-player co-op game: the phone becomes the controller, split screen in duo, separate leaderboards.",
+"c3c": "“Ground truth game”: visitors annotate images from their phone to grow YOLO's training set.",
+"c3d": "Live YOLO vision on GPU, self-running AI demos.",
+"c4t": "The materials",
+"c4a": "Explainer poster “How our AI works”.",
+"c4b": "Performance sheet: measured figures and stated limits.",
+"c4c": "Project website and simulated mission console as standalone HTML.",
+"c4d": "Documented repository, organised by component.",
+"res_h": "Measured results",
+"res_i": "All measurements come from tests on my machine (RTX 4050, CUDA). Sensors and terrain remain simulated.",
+"b0": "Retraining on VisDrone",
+"b1": "About 41 minutes of training. The larger model (s) clearly beats the small one (n). It stays better on drone views than on ground-level photos, hence a hybrid mode.",
+"recall": "Recall",
+"th1": "Component",
+"th2": "Method",
+"th3": "Result",
+"r1a": "Detection",
+"r1b": "YOLOv8n, “person” class",
+"r1c": "88.2% (56.3 to 93.6)",
+"r2a": "Sensor fusion",
+"r2b": "EKF vs inertial unit alone",
+"r2c": "−55.4% error",
+"r3a": "Spoofed GPS",
+"r3b": "EKF + CUSUM detector",
+"r3c": "−67.4%, ≈ 5 s",
+"r4a": "Navigation",
+"r4b": "PPO (2 × 64, tanh) vs random agent",
+"r4c": "35 steps vs 151",
+"r5a": "Traceability",
+"r5b": "Signed log, read back in tests",
+"r5c": "340 detections",
+"cap2": "Performance sheet shown on the stand, which I wrote and laid out. Click to enlarge.",
+"lim_h": "Limits and ethics",
+"l0": "Limits, stated plainly",
+"la": "Sensors (LiDAR, thermal, precise GPS) and terrain are simulated.",
+"lb": "An mAP50 of 0.29 is modest: this is not an operational system.",
+"lc": "Components tested on real computer hardware, not yet on a real robot.",
+"m0": "What the AI does not do",
+"ma": "It triggers nothing without human validation.",
+"mb": "It does not replace an operator's judgement.",
+"mc": "It is not deployed: teaching context, no weapon details.",
+"sk_h": "What this project shows",
+"s1t": "Owning it end to end",
+"s1d": "Scoping, building six technical components, integrating and presenting them within a course project's deadline.",
+"s2t": "Measure before claiming",
+"s2d": "Every figure comes from a reproducible test, with each limit written next to it.",
+"s3t": "Responsible AI",
+"s3d": "Human in the loop, kill switch and signed proof of every decision, by design.",
+"s4t": "Making AI understandable",
+"s4d": "A public stand where people play, annotate and watch the AI work live.",
+"contact_h": "Contact",
+"contact_p": "I'm looking for a 3 to 5-month engineering internship in 2027, in applied AI, software development or project management. Write to me to talk it through.",
+"copy": "Copy address",
+"mailto": "Open my mail app",
+"linkedin": "My LinkedIn profile",
+"copied": "Address copied.",
+"copyfail": "Copying is not available here: the address is selected, copy it with Ctrl+C.",
+"close": "Close"
 }
-function setLang(l){
-  lang=l;document.documentElement.lang=l;
-  document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;e.innerHTML=l==='en'&&EN[k]!=null?EN[k]:FR[k]});
-  document.getElementById('fr').setAttribute('aria-pressed',l==='fr');
-  document.getElementById('en').setAttribute('aria-pressed',l==='en');
-  render();
-  try{localStorage.setItem('ugv-lang',l)}catch(e){}
+};
+let lang = /^fr/i.test(navigator.language || "fr") ? "fr" : "en";
+try { const s = localStorage.getItem("lang"); if (s === "fr" || s === "en") lang = s; } catch (e) {}
+const t = k => (I18N[lang] && I18N[lang][k]) || k;
+const $ = id => document.getElementById(id);
+const BARS=[["mAP50 · YOLOv8n",.203,1],["mAP50 · YOLOv8s",.292,0],["mAP50-95 · YOLOv8s",.174,0],["rec",.375,0]];
+function bars(){ $("bars").innerHTML=BARS.map(b=>{const lab=b[0]==="rec"?t("recall")+" · YOLOv8s":b[0], v=b[1].toFixed(3);
+  return `<div class="bar${b[2]?' alt':''}"><span>${lab}</span><span class="tr"><i style="width:${b[1]*100}%"></i></span><output>${lang==="fr"?v.replace(".",","):v}</output></div>`}).join(""); }
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.getAttribute("data-i18n")); });
+  $("lang-fr").setAttribute("aria-pressed", String(lang === "fr"));
+  $("lang-en").setAttribute("aria-pressed", String(lang === "en"));
+  $("status").textContent = ""; bars();
 }
-document.getElementById('fr').addEventListener('click',()=>setLang('fr'));
-document.getElementById('en').addEventListener('click',()=>setLang('en'));
-let saved=null;try{saved=localStorage.getItem('ugv-lang')}catch(e){}
-setLang(saved==='en'?'en':'fr');
-
-const dlg=document.getElementById('zoom');
-document.querySelectorAll('.shot button').forEach(b=>b.addEventListener('click',()=>{
-  const im=document.getElementById('zimg');im.src=b.dataset.img;im.alt=b.querySelector('img').alt;
-  document.getElementById('zcap').textContent=document.querySelector(`figcaption[data-t="${b.dataset.cap}"]`).textContent;
-  if(dlg.showModal)dlg.showModal();else window.open(b.dataset.img,'_blank');
-}));
-document.getElementById('zclose').addEventListener('click',()=>dlg.close());
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-
-document.getElementById('copy').addEventListener('click',async()=>{
-  const st=document.getElementById('status');
-  try{await navigator.clipboard.writeText('mathieuboutinon972@gmail.com');st.textContent=msg[lang][0]}catch(e){st.textContent=msg[lang][1]}
+function setLang(l){ lang = l; try { localStorage.setItem("lang", l); } catch (e) {} applyLang(); }
+$("lang-fr").addEventListener("click", () => setLang("fr"));
+$("lang-en").addEventListener("click", () => setLang("en"));
+const dlg=$("zoomdlg");
+document.querySelectorAll(".zoom").forEach(b=>b.addEventListener("click",()=>{ $("zimg").src=b.dataset.img; $("zimg").alt=b.querySelector("img").alt; $("zcap").textContent=t(b.dataset.cap); if(dlg.showModal) dlg.showModal(); else location.href=b.dataset.img; }));
+$("zclose").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{ if(e.target===dlg) dlg.close(); });
+function selectMail(){ const r = document.createRange(); r.selectNodeContents($("mail")); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+$("copy").addEventListener("click", () => {
+  const addr = $("mail").textContent.trim();
+  const fail = () => { selectMail(); $("status").textContent = t("copyfail"); };
+  try { navigator.clipboard.writeText(addr).then(() => { $("status").textContent = t("copied"); }, fail); } catch (e) { fail(); }
 });
+applyLang();
+</script>
+<script>
+(function(){
+var T={fr:{toc:"Sommaire",toc_t:"Sommaire de la page",a11y:"Accessibilité",a11y_t:"Réglages d'accessibilité",top:"Haut de page",pages:"Autres pages",
+ p_home:"Accueil",p_dev:"Développement",p_pm:"Gestion de projet",p_ugv:"Projet UGV-IA",size:"Taille du texte",theme:"Thème",t_auto:"Auto",t_light:"Clair",t_dark:"Sombre",
+ contrast:"Contraste renforcé",space:"Espacement du texte élargi",motion:"Réduire les animations",on:"Activé",off:"Désactivé",reset:"Tout réinitialiser",skip:"Aller au contenu",totop:"Retour en haut",
+ s_small:"A",s_mid:"A+",s_big:"A++",s_t1:"Texte normal",s_t2:"Texte agrandi",s_t3:"Texte très agrandi",
+ g_profile:"Profils d'aide rapide",g_profile_n:"Ces profils règlent plusieurs options d'un coup. Vous pouvez ensuite les ajuster. Ce sont des aides générales, pas un réglage médical.",
+ pr_dyslexia:"Dyslexie",pr_dyscalculia:"Dyscalculie",pr_dyspraxia:"Dyspraxie",pr_dysphasia:"Dysphasie, dysorthographie",pr_attention:"Attention (TDAH)",pr_none:"Aucun profil",
+ g_read:"Lecture",font:"Police",f_std:"Standard",f_atk:"Atkinson (très lisible)",f_lex:"Lexend (fluidité de lecture)",tint:"Teinte du fond",tn_none:"Aucune",tn_cream:"Crème",tn_blue:"Bleu pâle",tn_green:"Vert pâle",
+ calm:"Texte posé : aligné à gauche, lignes courtes, sans italique ni capitales",ruler:"Règle de lecture (suit le doigt ou la souris)",simple:"Résumé en phrases simples",
+ g_num:"Chiffres",nums:"Expliquer les chiffres en mots",g_motor:"Gestes et attention",big:"Grandes zones cliquables",focus:"Mode concentration (masque les décors, atténue le reste)",
+ brief_t:"En bref, en phrases simples",num_t:"En mots"},
+ en:{toc:"Contents",toc_t:"Page contents",a11y:"Accessibility",a11y_t:"Accessibility settings",top:"Top of page",pages:"Other pages",
+ p_home:"Home",p_dev:"Development",p_pm:"Project management",p_ugv:"UGV-IA project",size:"Text size",theme:"Theme",t_auto:"Auto",t_light:"Light",t_dark:"Dark",
+ contrast:"High contrast",space:"Wider text spacing",motion:"Reduce animations",on:"On",off:"Off",reset:"Reset everything",skip:"Skip to content",totop:"Back to top",
+ s_small:"A",s_mid:"A+",s_big:"A++",s_t1:"Normal text",s_t2:"Larger text",s_t3:"Much larger text",
+ g_profile:"Quick help profiles",g_profile_n:"These profiles set several options at once. You can then adjust them. They are general aids, not a medical setting.",
+ pr_dyslexia:"Dyslexia",pr_dyscalculia:"Dyscalculia",pr_dyspraxia:"Dyspraxia",pr_dysphasia:"Dysphasia, dysorthographia",pr_attention:"Attention (ADHD)",pr_none:"No profile",
+ g_read:"Reading",font:"Font",f_std:"Standard",f_atk:"Atkinson (highly legible)",f_lex:"Lexend (reading fluency)",tint:"Background tint",tn_none:"None",tn_cream:"Cream",tn_blue:"Pale blue",tn_green:"Pale green",
+ calm:"Calm text: left-aligned, short lines, no italics or capitals",ruler:"Reading ruler (follows finger or mouse)",simple:"Summary in plain sentences",
+ g_num:"Numbers",nums:"Explain numbers in words",g_motor:"Gestures and attention",big:"Large click targets",focus:"Focus mode (hides decoration, dims the rest)",
+ brief_t:"In short, in plain sentences",num_t:"In words"}};
+var PAGE=(location.pathname.split("/").pop()||"index.html").replace(".html","");
+if(["index","projet","developpement","ugv-ia"].indexOf(PAGE)<0)PAGE=document.querySelector("#demo")?"developpement":(document.querySelector("#demarche")?"projet":"index");
+var BRIEF={
+ "ugv-ia":{fr:["J'ai construit seul un petit véhicule piloté par une intelligence artificielle.","Il repère des objets sur des images, sait où il se trouve et choisit son chemin.","Un humain valide toujours chaque décision.","Vous pouvez essayer trois démos dans votre navigateur."],
+        en:["I built, on my own, a small vehicle driven by artificial intelligence.","It spots objects in images, knows where it is and chooses its path.","A human always validates every decision.","You can try three demos in your browser."]},
+ index:{fr:["Je m'appelle Mathieu. Je suis étudiant ingénieur.","Je conçois des outils pour des équipes de recherche et je mène les projets qui les font vivre.","Je sais faire deux choses : créer des outils web et mener des projets.","Choisissez la page qui vous intéresse."],
+        en:["My name is Mathieu. I am an engineering student.","I design tools for research teams and lead the projects that bring them to life.","I can do two things: build web tools and run projects.","Pick the page you are interested in."]},
+ developpement:{fr:["Je crée des outils pour des personnes qui ne sont pas informaticiennes.","J'écoute d'abord leur besoin. Ensuite je construis un outil simple et sûr.","La démo montre un exemple : on retrouve les parts de trois courbes mélangées.","J'ai aussi travaillé sur un véhicule qui se conduit grâce à l'intelligence artificielle."],
+        en:["I build tools for people who are not computer specialists.","I listen to their need first. Then I build a simple and safe tool.","The demo shows an example: we find the share of three mixed curves.","I also worked on a vehicle that drives itself using artificial intelligence."]},
+ projet:{fr:["Je mène des projets du début à la fin.","D'abord, je comprends le besoin. Ensuite, je planifie le travail.","Puis je suis l'avancement avec l'équipe.","À la fin, je livre l'outil et j'aide à l'utiliser."],
+        en:["I run projects from start to finish.","First, I understand the need. Then, I plan the work.","Then I follow progress with the team.","At the end, I deliver the tool and help people use it."]}};
+var HELP={
+ "ugv-ia":{fr:["Le système est sûr de sa réponse environ 9 fois sur 10.","L'erreur est environ 3 fois plus petite.","Huit drones se déplacent ensemble.","340 décisions ont été enregistrées et vérifiées."],
+        en:["The system is sure of its answer about 9 times out of 10.","The error is about 3 times smaller.","Eight vehicles move together.","340 decisions were logged and checked."]},
+ index:{fr:["L'erreur est un peu plus de 2 fois plus petite qu'avant.","Le système est sûr de sa réponse environ 9 fois sur 10.","Environ 4 fois moins de pas que l'agent au hasard.","Deux laboratoires différents, depuis 2022."],
+        en:["The error is a bit more than 2 times smaller than before.","The system is sure of its answer about 9 times out of 10.","About 4 times fewer steps than the random agent.","Two different laboratories, since 2022."]},
+ developpement:{fr:["L'erreur est un peu plus de 2 fois plus petite qu'avant.","Le système est sûr de sa réponse environ 9 fois sur 10.","Environ 4 fois moins de pas que l'agent au hasard.","Huit langages de programmation ou de mise en page."],
+        en:["The error is a bit more than 2 times smaller than before.","The system is sure of its answer about 9 times out of 10.","About 4 times fewer steps than the random agent.","Eight programming or layout languages."]},
+ projet:{fr:["Six étapes, toutes conçues par une seule personne.","L'erreur est un peu plus de 2 fois plus petite qu'avant.","Deux laboratoires différents, depuis 2022.","Un seul outil, livré à ses utilisateurs."],
+        en:["Six stages, all designed by one person.","The error is a bit more than 2 times smaller than before.","Two different laboratories, since 2022.","One single tool, delivered to its users."]}};
+var PRESETS={
+ dyslexia:{font:"readable",space:"on",tint:"cream",calm:"on",ruler:"on",fs:"115"},
+ dyscalculia:{nums:"on",font:"readable",fs:"115",calm:"on"},
+ dyspraxia:{big:"on",motion:"on",fs:"115",space:"on"},
+ dysphasia:{simple:"on",font:"lexend",space:"on",calm:"on",fs:"115"},
+ attention:{focus:"on",motion:"on",ruler:"on",simple:"on",calm:"on"}};
+var ATTR=["theme","contrast","font","space","motion","tint","calm","nums","simple","big","focus"];
+var H=document.documentElement;
+var L=function(){return H.lang==="en"?"en":"fr";};
+var tx=function(k){return T[L()][k];};
+var prefs={};try{prefs=JSON.parse(localStorage.getItem("a11y")||"{}");}catch(e){}
+function save(){try{localStorage.setItem("a11y",JSON.stringify(prefs));}catch(e){}}
+function apply(){
+  if(prefs.fs)H.style.fontSize=prefs.fs+"%";else H.style.removeProperty("font-size");
+  ATTR.forEach(function(k){if(prefs[k])H.setAttribute("data-"+k,prefs[k]);else H.removeAttribute("data-"+k);});
+  ruler.hidden=!prefs.ruler;
+  document.querySelectorAll("main > section[id]").forEach(function(s){if(!prefs.focus)s.classList.remove("dim");});
+  if(prefs.focus&&currentId)dimOthers(currentId);
 }
+var ICON_TOC='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h8"/></svg>';
+var ICON_A11Y='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="3" r="1.4"/><path d="M3 5.5l5 1.2 5-1.2M8 6.7V10M5.5 14.5L8 10l2.5 4.5"/></svg>';
+var skip=document.createElement("a");skip.className="skip";skip.href="#top";document.body.insertBefore(skip,document.body.firstChild);
+var header=document.querySelector("header.top"),nav=header.querySelector("nav");
+var wrap=document.createElement("div");wrap.className="dockwrap";wrap.style.cssText="display:flex;gap:8px;align-items:center";
+function mk(id,icon){var b=document.createElement("button");b.type="button";b.className="dockbtn";b.id=id+"-btn";b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls",id+"-panel");b.innerHTML=icon+'<span class="lbl"></span>';
+ var p=document.createElement("div");p.className="panel2";p.id=id+"-panel";p.hidden=true;p.setAttribute("role","region");return [b,p];}
+var tocP=mk("toc",ICON_TOC),axP=mk("ax",ICON_A11Y);
+wrap.appendChild(tocP[0]);wrap.appendChild(axP[0]);
+header.appendChild(tocP[1]);header.appendChild(axP[1]);
+nav.parentNode.insertBefore(wrap,nav.nextSibling);
+var bar=document.createElement("div");bar.className="progress";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
+var ruler=document.createElement("div");ruler.className="ruler";ruler.hidden=true;ruler.setAttribute("aria-hidden","true");document.body.appendChild(ruler);
+function moveRuler(y){ruler.style.top=Math.max(0,y-28)+"px";}
+moveRuler(window.innerHeight/2);
+document.addEventListener("mousemove",function(e){if(prefs.ruler)moveRuler(e.clientY);});
+document.addEventListener("touchmove",function(e){if(prefs.ruler&&e.touches[0])moveRuler(e.touches[0].clientY);},{passive:true});
+document.addEventListener("keydown",function(e){if(prefs.ruler&&(e.key==="ArrowDown"||e.key==="ArrowUp")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){var y=parseFloat(ruler.style.top||0)+28+(e.key==="ArrowDown"?30:-30);moveRuler(y);}});
+var up=document.createElement("button");up.type="button";up.className="totop";up.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M4 9l6-6 6 6"/></svg>';document.body.appendChild(up);
+up.onclick=function(){window.scrollTo({top:0});var t=document.getElementById("top");if(t){t.setAttribute("tabindex","-1");t.focus({preventScroll:true});}};
+/* contenu d'aide injecté */
+function injectHelp(){
+  var main=document.querySelector("main");
+  var b=document.getElementById("brief");
+  if(!b){b=document.createElement("aside");b.id="brief";b.className="brief";b.setAttribute("aria-labelledby","brief-t");var first=main.querySelector(":scope > section");main.insertBefore(b,first);}
+  b.innerHTML='<h2 id="brief-t">'+tx("brief_t")+'</h2><ul>'+BRIEF[PAGE][L()].map(function(x){return "<li>"+x+"</li>";}).join("")+'</ul>';
+  document.querySelectorAll(".proof > div").forEach(function(d,i){var h=d.querySelector(".help");if(!h){h=document.createElement("small");h.className="help";d.appendChild(h);}h.textContent=""+(HELP[PAGE][L()][i]||"");});
+}
+function sections(){var out=[];document.querySelectorAll("main > section[id]").forEach(function(s){var h=s.querySelector("h2")||s.querySelector(".label");if(h&&h.textContent.trim())out.push({id:s.id,label:h.textContent.trim()});});return out;}
+function buildToc(){
+  var p=tocP[1],cur=location.pathname.split("/").pop()||"index.html";
+  var items='<li><a class="tl" href="#top" data-t="top">'+tx("top")+'</a></li>'+sections().map(function(s){return '<li><a class="tl" href="#'+s.id+'" data-t="'+s.id+'">'+s.label.replace(/</g,"&lt;")+'</a></li>';}).join("");
+  var pages=[["index.html","p_home"],["developpement.html","p_dev"],["projet.html","p_pm"],["ugv-ia.html","p_ugv"]].map(function(x){var c=(cur===x[0]||(cur===""&&x[0]==="index.html"))?' aria-current="page"':'';return '<li><a class="tl" href="'+x[0]+'"'+c+'>'+tx(x[1])+'</a></li>';}).join("");
+  p.innerHTML='<h2>'+tx("toc_t")+'</h2><nav aria-label="'+tx("toc_t")+'"><ol>'+items+'</ol></nav><div class="sep"></div><p class="sub">'+tx("pages")+'</p><ul>'+pages+'</ul>';
+  p.setAttribute("aria-label",tx("toc_t"));
+  p.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(){close(tocP);});});
+  spy();
+}
+function seg(key,opts,label){return '<div class="opt" role="group" aria-label="'+label+'"><span>'+label+'</span><div class="seg">'+opts.map(function(o){var on=(prefs[key]||"")===o[0];return '<button type="button" data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+on+'"'+(o[2]?' aria-label="'+o[2]+'"':'')+'>'+o[1]+'</button>';}).join("")+'</div></div>';}
+function tog(key,label){var on=prefs[key]==="on";return '<div class="opt row"><span id="lb-'+key+'">'+label+'</span><button type="button" class="tog" data-k="'+key+'" data-tv="on" aria-pressed="'+on+'" aria-labelledby="lb-'+key+'">'+(on?tx("on"):tx("off"))+'</button></div>';}
+function buildAx(){
+  var p=axP[1];
+  var prof=["dyslexia","dyscalculia","dyspraxia","dysphasia","attention"].map(function(k){return '<button type="button" data-profile="'+k+'" aria-pressed="'+(prefs.profile===k)+'">'+tx("pr_"+k)+'</button>';}).join("");
+  p.innerHTML='<h2>'+tx("a11y_t")+'</h2>'+
+   '<div class="opt" role="group" aria-label="'+tx("g_profile")+'"><span>'+tx("g_profile")+'</span><p class="hint">'+tx("g_profile_n")+'</p><div class="seg">'+prof+'</div></div>'+
+   '<p class="sub">'+tx("g_read")+'</p>'+
+   seg("fs",[["",tx("s_small"),tx("s_t1")],["115",tx("s_mid"),tx("s_t2")],["130",tx("s_big"),tx("s_t3")]],tx("size"))+
+   seg("font",[["",tx("f_std")],["readable",tx("f_atk")],["lexend",tx("f_lex")]],tx("font"))+
+   seg("tint",[["",tx("tn_none")],["cream",tx("tn_cream")],["blue",tx("tn_blue")],["green",tx("tn_green")]],tx("tint"))+
+   tog("space",tx("space"))+tog("calm",tx("calm"))+tog("ruler",tx("ruler"))+tog("simple",tx("simple"))+
+   '<p class="sub">'+tx("g_num")+'</p>'+tog("nums",tx("nums"))+
+   '<p class="sub">'+tx("g_motor")+'</p>'+tog("big",tx("big"))+tog("focus",tx("focus"))+tog("motion",tx("motion"))+
+   '<p class="sub">'+tx("theme")+'</p>'+
+   seg("theme",[["",tx("t_auto")],["light",tx("t_light")],["dark",tx("t_dark")]],tx("theme"))+tog("contrast",tx("contrast"))+
+   '<button type="button" class="tog reset" id="ax-reset" style="width:100%;margin-top:10px">'+tx("reset")+'</button>';
+  p.setAttribute("aria-label",tx("a11y_t"));
+  p.querySelectorAll("button[data-k]").forEach(function(b){b.addEventListener("click",function(){
+    var k=b.dataset.k;delete prefs.profile;
+    if(b.dataset.tv!==undefined){if(prefs[k]===b.dataset.tv)delete prefs[k];else prefs[k]=b.dataset.tv;}
+    else{if(b.dataset.v)prefs[k]=b.dataset.v;else delete prefs[k];}
+    commit(function(){var s='[data-k="'+k+'"]'+(b.dataset.tv!==undefined?'':'[data-v="'+b.dataset.v+'"]');var a=p.querySelector(s);if(a)a.focus();});});});
+  p.querySelectorAll("button[data-profile]").forEach(function(b){b.addEventListener("click",function(){
+    var k=b.dataset.profile,was=prefs.profile===k;prefs={};
+    if(!was){var pr=PRESETS[k];for(var x in pr)prefs[x]=pr[x];prefs.profile=k;}
+    commit(function(){var a=p.querySelector('[data-profile="'+k+'"]');if(a)a.focus();});});});
+  p.querySelector("#ax-reset").onclick=function(){prefs={};commit(function(){p.querySelector("#ax-reset").focus();});};
+  var sc=p.scrollTop;p.scrollTop=sc;
+}
+function commit(after){var sc=axP[1].scrollTop;save();apply();buildAx();axP[1].scrollTop=sc;if(after)after();}
+function labels(){
+  tocP[0].querySelector(".lbl").textContent=tx("toc");axP[0].querySelector(".lbl").textContent=tx("a11y");
+  tocP[0].setAttribute("aria-label",tx("toc"));axP[0].setAttribute("aria-label",tx("a11y"));
+  skip.textContent=tx("skip");up.setAttribute("aria-label",tx("totop"));
+}
+function close(x){x[1].hidden=true;x[0].setAttribute("aria-expanded","false");}
+function setHH(){document.documentElement.style.setProperty("--hh",header.getBoundingClientRect().bottom+"px");}
+window.addEventListener("resize",setHH);
+function toggle(x,y){setHH();var open=x[1].hidden;close(y);x[1].hidden=!open;x[0].setAttribute("aria-expanded",String(open));if(open&&x===tocP){var a=x[1].querySelector('a[aria-current="true"]')||x[1].querySelector("a");if(a)a.focus();}}
+tocP[0].onclick=function(){toggle(tocP,axP);};axP[0].onclick=function(){toggle(axP,tocP);};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){[tocP,axP].forEach(function(x){if(!x[1].hidden){close(x);x[0].focus();}});}});
+document.addEventListener("click",function(e){var path=e.composedPath?e.composedPath():[];[tocP,axP].forEach(function(x){if(!x[1].hidden&&path.indexOf(x[1])<0&&path.indexOf(x[0])<0)close(x);});});
+var io,currentId="top";
+function dimOthers(id){document.querySelectorAll("main > section[id]").forEach(function(s){s.classList.toggle("dim",!!(prefs.focus&&id!=="top"&&s.id!==id));});}
+function spy(){
+  if(io)io.disconnect();
+  if(!("IntersectionObserver" in window))return;
+  var set=function(id){currentId=id;tocP[1].querySelectorAll("a[data-t]").forEach(function(a){if(a.dataset.t===id)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});dimOthers(id);};
+  io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)set(en.target.id);});},{rootMargin:"-30% 0px -60% 0px"});
+  document.querySelectorAll("main > section[id]").forEach(function(s){io.observe(s);});
+  set("top");
+}
+function onScroll(){var d=document.documentElement,max=d.scrollHeight-d.clientHeight;bar.style.width=(max>0?Math.min(100,window.scrollY/max*100):0)+"%";up.classList.toggle("show",window.scrollY>600);if(window.scrollY<50){currentId="top";tocP[1].querySelectorAll("a[data-t]").forEach(function(a){if(a.dataset.t==="top")a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});dimOthers("top");}}
+window.addEventListener("scroll",onScroll,{passive:true});
+function all(){labels();injectHelp();buildToc();buildAx();onScroll();}
+new MutationObserver(all).observe(H,{attributes:true,attributeFilter:["lang"]});
+apply();all();
+})();
+(function(){var e=document.querySelector(".enso");if(!e||!("IntersectionObserver" in window))return;
+var H=document.documentElement;if(H.hasAttribute("data-motion")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+e.classList.add("will");var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){e.classList.add("go");io.disconnect();}});},{threshold:.5});io.observe(e);})();
+(function(){
+var KJ={
+aiki:{fr:"合気 (aiki) : l'harmonie des énergies, principe de l'aïkido.",en:"合気 (aiki): blending of energies, the principle of aikido."},
+aikido:{fr:"合気道 (aikidō) : la voie de l'harmonie des énergies.",en:"合気道 (aikidō): the way of harmonising energies."},
+iaido:{fr:"居合道 (iaidō) : la voie de l'art de dégainer le sabre.",en:"居合道 (iaidō): the way of drawing the sword."},
+"do":{fr:"道 (dō) : la voie, la façon de progresser pas à pas.",en:"道 (dō): the way, a path of steady progress."},
+rei:{fr:"礼 (rei) : le salut, le respect.",en:"礼 (rei): the bow, respect."},
+waza:{fr:"技 (waza) : la technique, le savoir-faire.",en:"技 (waza): technique, skill."},
+dandori:{fr:"段取 (dandori) : préparer et organiser le déroulement d'un travail.",en:"段取 (dandori): preparing and organising how a job will unfold."},
+n1:{fr:"一 (ichi) : un.",en:"一 (ichi): one."},n2:{fr:"二 (ni) : deux.",en:"二 (ni): two."},n3:{fr:"三 (san) : trois.",en:"三 (san): three."},n4:{fr:"四 (yon) : quatre.",en:"四 (yon): four."}};
+var H=document.documentElement,tip=document.createElement("div"),cur=null;
+tip.className="kjtip";tip.setAttribute("role","tooltip");tip.hidden=true;document.body.appendChild(tip);
+function L(){return (H.lang||"fr").slice(0,2)==="en"?"en":"fr";}
+function txt(el){var d=KJ[el.dataset.kj];return d?d[L()]:"";}
+function prep(){document.querySelectorAll("[data-kj]").forEach(function(el){var t=txt(el);if(!t)return;
+ if(!el.closest("a")){el.setAttribute("tabindex","0");el.removeAttribute("aria-hidden");if(el.tagName.toLowerCase()!=="svg")el.setAttribute("role","img");el.setAttribute("aria-label",t);}
+ else{el.setAttribute("aria-hidden","true");}
+ if(el.tagName.toLowerCase()==="svg"){var ti=el.querySelector("title");if(ti){ti.removeAttribute("data-i18n");ti.textContent=t;}}});}
+function show(el){var t=txt(el);if(!t)return;cur=el;tip.textContent=t;tip.hidden=false;var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ var x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.top-h-10;if(y<8)y=r.bottom+10;tip.style.left=x+"px";tip.style.top=y+"px";}
+function hide(){cur=null;tip.hidden=true;}
+function tgt(e){return e.target.closest&&e.target.closest("[data-kj]");}
+document.addEventListener("mouseover",function(e){var t=tgt(e);if(t)show(t);});
+document.addEventListener("mouseout",function(e){if(tgt(e))hide();});
+document.addEventListener("focusin",function(e){var t=tgt(e);if(t)show(t);});
+document.addEventListener("focusout",function(e){if(tgt(e))hide();});
+document.addEventListener("click",function(e){var t=tgt(e);if(t&&!t.closest("a")){if(cur===t&&!tip.hidden)hide();else show(t);}else if(!t)hide();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});
+window.addEventListener("scroll",hide,{passive:true});
+new MutationObserver(function(){prep();hide();}).observe(H,{attributes:true,attributeFilter:["lang"]});
+prep();setTimeout(prep,500);
+})();
+</script>
+<script>
+/* lien CV : PDF dans la langue active */
+(function(){var h=document.documentElement;function up(){var l=(h.lang||"fr").slice(0,2)==="en"?"EN":"FR";document.querySelectorAll("a[data-cv]").forEach(function(a){a.href="cv/CV_Mathieu_Boutinon_"+a.dataset.cv+"_"+l+".pdf";a.setAttribute("data-umami-event","cv-"+a.dataset.cv.toLowerCase()+"-"+l.toLowerCase());});}
+new MutationObserver(up).observe(h,{attributes:true,attributeFilter:["lang"]});up();})();
 </script>
 </body>
 </html>
