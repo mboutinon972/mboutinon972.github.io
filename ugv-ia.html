@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UGV-IA · Mathieu Boutinon</title>
+<meta name="claude:search" content="Page d'étude de cas de portfolio sur UGV-IA, un drone terrestre piloté par IA avec un opérateur humain dans la boucle. On y lit la chaîne en six étapes, les résultats mesurés, le rôle de l'auteur et les limites, et on lance trois démos jouables : console de mission en pilote auto, vision YOLO avant et après fine-tuning, jeu de combat où l'IA joue. Style feuille de mesure d'ingénieur, encre marine et orange, en français et en anglais.">
+<meta name="description" content="UGV-IA : drone terrestre piloté par IA, avec l'humain dans la boucle. Projet conçu, codé et présenté par Mathieu Boutinon.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F2F5FB,#0A1230);--surface:light-dark(#FFFFFF,#101C48);--ink:light-dark(#0E1B3D,#E8EDFF);
+  --muted:light-dark(#44506E,#AAB6DD);--line:light-dark(#C5CDE0,#2B3B7A);--grid:light-dark(rgba(35,56,216,.075),rgba(142,162,255,.09));
+  --c1:light-dark(#1B3A8C,#8EA2FF);--c2:light-dark(#C93E06,#FF8A4C);--soft:light-dark(#E1E6FB,#17265E);
+  --ok:light-dark(#1F7A3D,#6FD98F);--sim:light-dark(#8A5A00,#F0B04A);
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--body);overflow-x:clip;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
+a{color:var(--c1)}
+:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.98;margin:0;text-wrap:balance}
+h2{font-size:clamp(2rem,4.2vw,3rem)}
+h3{font-size:1.45rem;line-height:1.05}
+p{margin:0}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px solid var(--ink)}
+@media(max-width:700px){header{position:static}}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:12px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.45rem;text-transform:uppercase;color:var(--ink);text-decoration:none;display:inline-flex;gap:10px;align-items:center}
+.brand i{width:20px;height:20px;background:linear-gradient(var(--c1) 0 30%,transparent 30% 35%,var(--c2) 35% 65%,transparent 65% 70%,var(--c1) 70%)}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:2px solid transparent;padding-block:8px}
+nav a:hover{border-bottom-color:var(--c2)}
+.lang{display:flex;gap:4px}
+.lang button{font:700 .85rem var(--body);background:transparent;color:var(--ink);border:2px solid var(--ink);padding:0 10px;min-height:36px;min-width:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(24px,4vw,48px);align-items:center;padding-block:clamp(32px,6vw,64px)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .txt{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.kicker{font-weight:700;color:var(--c2)}
+.hero h1{font-size:clamp(4rem,12vw,8.5rem);line-height:.86;letter-spacing:-.005em}
+.lead{font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.45;font-weight:500;max-width:34em}
+.credit{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);border-top:3px solid var(--ink);width:100%}
+.credit dt,.credit dd{margin:0;padding:9px 14px 9px 0;border-bottom:2px solid var(--line)}
+.credit dt{font-weight:700;padding-right:22px}
+.credit dd strong{color:var(--c2)}
+.shot{margin:0;background:var(--surface);border:3px solid var(--ink);padding:10px;cursor:zoom-in;position:relative}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.shot figcaption{font-size:.9rem;color:var(--muted);padding:10px 4px 2px}
+.shot button{all:unset;display:block;cursor:zoom-in}
+.shot button:focus-visible{outline:3px solid var(--c2);outline-offset:3px}
+
+section{border-top:3px solid var(--ink);padding-block:44px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+@media(min-width:980px){section{grid-template-columns:minmax(220px,.28fr) minmax(0,1fr);column-gap:48px}section>h2{grid-column:1}section>*:not(h2){grid-column:2}}
+section>h2::after{content:"";display:block;width:84px;height:10px;margin-top:12px;background:var(--c2)}
+.intro{color:var(--muted);max-width:60ch;font-size:1.05rem}
+
+.proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px}
+@media(max-width:1180px){.proof{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.proof div{display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--line);padding-top:12px}
+.num{font-family:var(--display);font-weight:800;font-size:clamp(2.8rem,4.6vw,3.8rem);line-height:.9;white-space:nowrap}
+.proof div:first-child .num{color:var(--c2)}
+.proof small{color:var(--muted);font-size:.97rem;line-height:1.4}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--ink);border:3px solid var(--ink)}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--surface);padding:20px;display:flex;flex-direction:column;gap:8px}
+.step .n{display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;color:var(--c2)}
+.tag{font:700 .78rem var(--body);border:2px solid currentColor;padding:1px 8px;line-height:1.5}
+.t-real{color:var(--ok)}.t-sim{color:var(--sim)}.t-demo{color:var(--c1)}
+.step p{color:var(--muted)}
+.step .how{margin-top:auto;padding-top:10px;border-top:2px solid var(--line);font-size:.9rem;font-weight:600;color:var(--ink)}
+.loop{border:3px dashed var(--c2);padding:14px 18px;font-weight:600}
+.loop b{color:var(--c2)}
+
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:700px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:3px solid var(--ink);padding:22px;display:flex;flex-direction:column;gap:10px}
+.card h3{padding-bottom:10px;border-bottom:3px solid var(--c2)}
+.card p,.card li{color:var(--muted)}
+.card ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.tags span{background:var(--soft);font-weight:600;font-size:.84rem;padding:2px 9px}
+
+.demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:1100px){.demos{grid-template-columns:minmax(0,1fr)}.demo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);column-gap:22px}.demo .thumb{grid-row:span 3}}
+@media(max-width:640px){.demo{display:flex}}
+.thumb{display:block;border:2px solid var(--ink);margin:-6px -6px 6px;overflow:hidden}
+.thumb img{display:block;width:100%;height:auto;aspect-ratio:16/10;transition:transform .3s}
+.thumb:hover img{transform:scale(1.03)}
+.demo .actions{margin-top:auto;padding-top:6px}
+@media(prefers-reduced-motion:reduce){.thumb img{transition:none}}
+.bars{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:3px solid var(--ink);padding:20px}
+.bars h3{font-size:1.3rem}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 58px;gap:12px;align-items:center;font-weight:600}
+.bar .tr{height:18px;background:var(--soft)}
+.bar .tr i{display:block;height:100%;background:var(--c1)}
+.bar.alt .tr i{background:var(--c2)}
+.bar output{font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 52px}.bar .tr{grid-column:1/-1;grid-row:2}}
+.note{font-size:.92rem;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--surface);border:3px solid var(--ink)}
+th,td{padding:10px 12px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--soft)}
+td:last-child{font-weight:700;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.lim{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lim li{padding:10px 0 10px 28px;border-bottom:2px solid var(--line);position:relative}
+.lim li::before{content:"!";position:absolute;left:4px;font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.2;color:var(--c2)}
+.lim.no li::before{content:"×"}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px;border-top:3px solid var(--ink)}
+.skills div{padding:16px 0;border-bottom:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.skills p{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{font:700 1rem var(--body);padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;border:2px solid var(--ink);color:var(--ink);text-decoration:none;background:transparent;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--c2);border-color:var(--c2);color:#fff}
+.mail{font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,4.4vw,2.2rem);background:var(--surface);border:3px solid var(--ink);padding:10px 16px;overflow-wrap:anywhere;user-select:all}
+.status{min-height:1.4em;color:var(--muted)}
+footer{border-top:3px solid var(--ink);padding-block:20px 48px;color:var(--muted);font-size:.9rem}
+dialog{border:3px solid var(--ink);padding:0;background:var(--surface);color:var(--ink);max-width:min(96vw,1600px);width:96vw}
+dialog::backdrop{background:rgba(5,10,30,.82)}
+dialog img{display:block;width:100%;height:auto}
+dialog .bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-bottom:2px solid var(--line);font-weight:600}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{header{position:static}body{background-image:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="index.html"><i aria-hidden="true"></i>Mathieu Boutinon</a>
+  <nav aria-label="Navigation">
+    <a href="developpement.html#realisations" data-t="nav0">Profil développement</a>
+    <a href="#demos" data-t="nav6">Démos</a>
+    <a href="#chaine" data-t="nav1">La chaîne</a>
+    <a href="#role" data-t="nav2">Mon rôle</a>
+    <a href="#resultats" data-t="nav3">Résultats</a>
+    <a href="#limites" data-t="nav4">Limites</a>
+    <a href="#contact" data-t="nav5">Contact</a>
+    <span class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" id="fr" aria-pressed="true">FR</button>
+      <button type="button" id="en" aria-pressed="false">EN</button>
+    </span>
+  </nav>
+</div></header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <div class="txt">
+      <p class="kicker" data-t="kick">Étude de cas · IA appliquée</p>
+      <h1>UGV-IA</h1>
+      <p class="lead" data-t="lead">Un drone terrestre piloté par IA, du capteur à la décision humaine. L'IA propose, l'opérateur décide : rien ne se déclenche sans validation.</p>
+      <dl class="credit">
+        <dt data-t="d1">Rôle</dt><dd data-t="d1v"><strong>Auteur unique.</strong> Conception, code Python, entraînement des modèles, stand de démonstration et tous les supports.</dd>
+        <dt data-t="d2">Cadre</dt><dd data-t="d2v">Projet de cours d'intelligence artificielle, prévu en équipe, scénario militaire entièrement simulé.</dd>
+        <dt data-t="d3">Matériel</dt><dd data-t="d3v">PC portable avec GPU NVIDIA RTX 4050 (CUDA), tout fonctionne hors ligne.</dd>
+      </dl>
+      <div class="actions"><a class="btn primary" href="#demos" data-t="cta1">Essayer les démos</a><a class="btn" href="#resultats" data-t="cta2">Voir les résultats</a></div>
+    </div>
+    <figure class="shot">
+      <button type="button" data-img="ugv-ia/img/poster.webp" data-cap="cap1" aria-label="Agrandir le poster">
+        <img src="ugv-ia/img/poster-960.webp" srcset="ugv-ia/img/poster-960.webp 960w, ugv-ia/img/poster.webp 1920w" sizes="(max-width:900px) 94vw, 56vw" width="1920" height="1080" alt="Poster du projet UGV-IA : les six étapes Percevoir, Détecter, Fusionner, Naviguer, Décider, Tracer, et la boucle d'amélioration.">
+      </button>
+      <figcaption data-t="cap1">Poster de vulgarisation que j'ai conçu pour le stand : la chaîne complète en une affiche.</figcaption>
+    </figure>
+  </div>
+
+  <section class="proofsec" aria-labelledby="h-chiffres">
+    <h2 id="h-chiffres" data-t="h0">En chiffres</h2>
+    <div class="proof">
+      <div><span class="num">88,2 %</span><small data-t="n1">de confiance moyenne de YOLOv8 sur la classe « personne »</small></div>
+      <div><span class="num">−67 %</span><small data-t="n2">d'erreur de position quand le GPS est usurpé, alerte en 5 s environ</small></div>
+      <div><span class="num">8</span><small data-t="n3">drones coordonnés par un réseau PPO de 13 472 paramètres</small></div>
+      <div><span class="num">340</span><small data-t="n4">détections signées SHA-256, enregistrées puis relues dans les tests</small></div>
+    </div>
+  </section>
+
+  <section id="demos">
+    <h2 data-t="h7">Démos à essayer</h2>
+    <p class="intro" data-t="i7">Les démos du stand tournent directement dans le navigateur, sans rien installer. Un menu en bas à droite permet de passer d'une démo à l'autre et de revenir ici. Meilleur rendu sur ordinateur.</p>
+    <div class="demos">
+      <article class="card demo">
+        <a class="thumb" href="ugv-ia/mission.html#auto" ><img src="ugv-ia/img/demo-mission.webp" width="960" height="600" loading="lazy" alt="Console de mission UGV-IA : carte de nuit, essaim de drones, demande de confirmation par un 2e drone."></a>
+        <h3 data-t="dm1t">Console de mission, pilote auto IA</h3>
+        <p data-t="dm1d">L'IA déploie l'essaim, traite chaque détection, demande la confirmation d'un 2<sup>e</sup> drone, encaisse brouillage et usurpation GPS, puis produit le rapport de mission. Tu peux aussi prendre la main, et ouvrir les deux briques réelles : détection YOLO et navigation PPO.</p>
+        <div class="actions"><a class="btn primary" href="ugv-ia/mission.html#auto" data-t="dm1a">Lancer le pilote auto</a><a class="btn" href="ugv-ia/mission.html" data-t="dm1b">Piloter moi-même</a></div>
+      </article>
+      <article class="card demo">
+        <a class="thumb" href="ugv-ia/mission.html#vision" ><img src="ugv-ia/img/demo-vision.webp" width="960" height="600" loading="lazy" alt="Vision YOLO : la même image aérienne analysée par YOLOv8n générique (13 objets) et par YOLOv8s fine-tuné (65 objets)."></a>
+        <h3 data-t="dm2t">Vision YOLO, avant et après fine-tuning</h3>
+        <p data-t="dm2d">La même image passe dans deux modèles : YOLOv8n générique contre mon YOLOv8s réentraîné sur VisDrone. Les cadres sont les vraies sorties de mes modèles, calculées à l'avance pour la version en ligne. Seuil de confiance et mode hybride se règlent en direct.</p>
+        <div class="actions"><a class="btn primary" href="ugv-ia/mission.html#vision" data-t="dm2a">Ouvrir la vision YOLO</a></div>
+      </article>
+      <article class="card demo">
+        <a class="thumb" href="ugv-ia/jeu.html#demo" ><img src="ugv-ia/img/demo-game.webp" width="960" height="600" loading="lazy" alt="Jeu de combat UGV-IA en écran scindé : deux drones pilotés par l'IA."></a>
+        <h3 data-t="dm3t">Jeu de combat, l'IA joue</h3>
+        <p data-t="dm3d">Sur le stand, le téléphone des visiteurs devenait la manette. Ici, regarde deux IA jouer en coopération, ou prends les commandes au clavier : ZQSD pour bouger, clic pour tirer.</p>
+        <div class="actions"><a class="btn primary" href="ugv-ia/jeu.html#demo" data-t="dm3a">Regarder l'IA jouer</a><a class="btn" href="ugv-ia/jeu.html" data-t="dm3b">Jouer</a></div>
+      </article>
+    </div>
+    <p class="note" data-t="i7b">Le scénario, les capteurs et le terrain sont simulés. La partie « vision » montre de vraies détections ; le reste illustre la chaîne de décision.</p>
+  </section>
+
+  <section id="chaine">
+    <h2 data-t="h1">La chaîne en six étapes</h2>
+    <p class="intro" data-t="i1">À chaque détection, le drone suit les mêmes étapes, dans cet ordre. Chaque étape est marquée honnêtement : <b class="t-real">réel</b> quand elle est programmée et mesurée, <b class="t-sim">simulé</b> quand le matériel n'existe pas, <b class="t-demo">démo</b> quand elle est montrée en scénario.</p>
+    <div class="steps" id="steps"></div>
+    <p class="loop" data-t="loop"><b>Boucle d'amélioration.</b> Les images annotées et validées par des humains, y compris par les visiteurs du stand, servent à réentraîner YOLO.</p>
+  </section>
+
+  <section id="role">
+    <h2 data-t="h2">Ce que j'ai réalisé</h2>
+    <p class="intro" data-t="i2">Le sujet était prévu pour une équipe. J'ai pris en charge l'ensemble du projet, de l'architecture au stand, en passant par chaque support présenté.</p>
+    <div class="cards">
+      <article class="card"><h3 data-t="c1t">Les briques d'IA</h3>
+        <ul data-t="c1d"><li>Détection d'objets avec YOLOv8, réentraîné sur VisDrone (vues aériennes), avec un protocole d'évaluation dédié.</li><li>Fusion GPS et mouvement par filtre de Kalman étendu, détection d'usurpation par CUSUM.</li><li>Navigation par apprentissage par renforcement (PPO) et coordination d'un essaim de 8 drones.</li></ul>
+        <div class="tags"><span>Python</span><span>PyTorch</span><span>Ultralytics</span><span>stable-baselines3</span></div></article>
+      <article class="card"><h3 data-t="c2t">Décision et traçabilité</h3>
+        <ul data-t="c2d"><li>Protocole humain dans la boucle à trois niveaux : observer, confirmer avec un 2<sup>e</sup> drone, autoriser.</li><li>Coupe-circuit d'urgence.</li><li>Journal de décisions horodaté et signé SHA-256, base SQLite ou MongoDB, chiffrement Fernet.</li></ul>
+        <div class="tags"><span>SQLite</span><span>MongoDB</span><span>SHA-256</span><span>Fernet</span></div></article>
+      <article class="card"><h3 data-t="c3t">Le stand de démonstration</h3>
+        <ul data-t="c3d"><li>Tout tourne sur un seul PC, hors ligne. Les visiteurs rejoignent par QR code, sans rien installer.</li><li>Jeu coopératif à 1 ou 2 joueurs : le téléphone devient la manette, écran scindé en duo, classements séparés.</li><li>« Jeu de vérité » : les visiteurs annotent des images depuis leur téléphone pour enrichir le jeu de données de YOLO.</li><li>Vision YOLO en direct sur GPU, démos IA en pilotage automatique.</li></ul>
+        <div class="tags"><span>Flask</span><span>WebSocket</span><span>JavaScript</span><span>Docker</span></div></article>
+      <article class="card"><h3 data-t="c4t">Les supports</h3>
+        <ul data-t="c4d"><li>Poster de vulgarisation « Comment fonctionne notre IA ».</li><li>Page performances : chiffres mesurés et limites assumées.</li><li>Site du projet et console de mission simulée en HTML autonome.</li><li>Dépôt documenté, organisé par brique.</li></ul>
+        <div class="tags"><span>Design d'information</span><span>HTML / CSS</span><span>Vulgarisation</span></div></article>
+    </div>
+  </section>
+
+  <section id="resultats">
+    <h2 data-t="h3">Résultats mesurés</h2>
+    <p class="intro" data-t="i3">Toutes les mesures viennent de tests sur ma machine (RTX 4050, CUDA). Les capteurs et le terrain restent simulés.</p>
+    <div class="bars">
+      <h3 data-t="b0">Réentraînement sur VisDrone</h3>
+      <div id="bars"></div>
+      <p class="note" data-t="b1">Environ 41 minutes d'entraînement. Le modèle plus grand (s) fait nettement mieux que le petit (n). Il reste meilleur sur les vues de drone que sur les photos prises au sol, d'où un mode hybride.</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th data-t="th1">Brique</th><th data-t="th2">Méthode</th><th data-t="th3">Résultat</th></tr></thead>
+      <tbody>
+        <tr><td data-t="r1a">Détection</td><td data-t="r1b">YOLOv8n, classe « personne »</td><td data-t="r1c">88,2 % (56,3 à 93,6)</td></tr>
+        <tr><td data-t="r2a">Fusion de capteurs</td><td data-t="r2b">EKF contre centrale inertielle seule</td><td data-t="r2c">−55,4 % d'erreur</td></tr>
+        <tr><td data-t="r3a">GPS usurpé</td><td data-t="r3b">EKF + détecteur CUSUM</td><td data-t="r3c">−67,4 %, ≈ 5 s</td></tr>
+        <tr><td data-t="r4a">Navigation</td><td data-t="r4b">PPO (2 × 64, tanh) contre agent aléatoire</td><td data-t="r4c">35 pas contre 151</td></tr>
+        <tr><td data-t="r5a">Traçabilité</td><td data-t="r5b">Journal signé, relu en test</td><td data-t="r5c">340 détections</td></tr>
+      </tbody>
+    </table></div>
+    <figure class="shot">
+      <button type="button" data-img="ugv-ia/img/performances.webp" data-cap="cap2" aria-label="Agrandir la page performances">
+        <img src="ugv-ia/img/performances-960.webp" srcset="ugv-ia/img/performances-960.webp 960w, ugv-ia/img/performances.webp 1920w" sizes="(max-width:980px) 94vw, 66vw" width="1920" height="1080" loading="lazy" alt="Page performances du projet : détection 88,2 %, barres mAP VisDrone, fusion GPS −67 %, 8 drones PPO, 340 détections, limites.">
+      </button>
+      <figcaption data-t="cap2">Page performances affichée sur le stand, que j'ai rédigée et mise en page.</figcaption>
+    </figure>
+  </section>
+
+  <section id="limites">
+    <h2 data-t="h4">Limites et éthique</h2>
+    <div class="two">
+      <div><h3 data-t="l0">Limites, dites franchement</h3>
+        <ul class="lim" data-t="l1"><li>Capteurs (LiDAR, thermique, GPS précis) et terrain simulés.</li><li>Un mAP50 de 0,29 reste modeste : ce n'est pas un système opérationnel.</li><li>Briques testées sur du vrai matériel informatique, pas encore sur un vrai robot.</li></ul></div>
+      <div><h3 data-t="m0">Ce que l'IA ne fait pas</h3>
+        <ul class="lim no" data-t="m1"><li>Elle ne déclenche rien sans validation humaine.</li><li>Elle ne remplace pas le jugement d'un opérateur.</li><li>Elle n'est pas déployée : contexte pédagogique, sans détail d'armement.</li></ul></div>
+    </div>
+  </section>
+
+  <section id="apport">
+    <h2 data-t="h5">Ce que ce projet montre</h2>
+    <div class="skills">
+      <div><h3 data-t="s1t">Mener seul de bout en bout</h3><p data-t="s1d">Cadrer, construire six briques techniques, les intégrer et les présenter dans les délais d'un projet de cours.</p></div>
+      <div><h3 data-t="s2t">Mesurer avant d'affirmer</h3><p data-t="s2d">Chaque chiffre vient d'un test reproductible, et chaque limite est écrite à côté.</p></div>
+      <div><h3 data-t="s3t">IA responsable</h3><p data-t="s3d">Humain dans la boucle, coupe-circuit et preuve signée de chaque décision, dès la conception.</p></div>
+      <div><h3 data-t="s4t">Rendre l'IA compréhensible</h3><p data-t="s4d">Un stand grand public où l'on joue, on annote et on voit l'IA travailler en direct.</p></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2 data-t="h6">Contact</h2>
+    <p class="intro" data-t="i6">Je cherche un stage ingénieur de 3 à 5 mois en 2027, en IA appliquée, développement ou gestion de projet. Écrivez-moi pour en parler.</p>
+    <span class="mail">mathieuboutinon972@gmail.com</span>
+    <div class="actions">
+      <a class="btn primary" href="https://www.linkedin.com/in/mathieu-boutinon/" target="_blank" rel="noopener" data-t="a1">Mon profil LinkedIn</a>
+      <button type="button" class="btn" id="copy" data-t="a2">Copier l'adresse</button>
+      <a class="btn" href="mailto:mathieuboutinon972@gmail.com" data-t="a3">Ouvrir ma messagerie</a>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+</main>
+<footer><div class="wrap" data-t="foot">UGV-IA · projet de cours, conçu, codé et présenté par Mathieu Boutinon · scénario simulé, aucun usage opérationnel.</div></footer>
+
+<dialog id="zoom" aria-label="Image agrandie">
+  <div class="bar2"><span id="zcap"></span><button type="button" class="btn" id="zclose" data-t="close">Fermer</button></div>
+  <img id="zimg" alt="">
+</dialog>
+
+<script>
+{
+const steps=[
+ ["sim","Percevoir","Le drone observe son environnement : caméra visible et thermique, LiDAR, GPS. Premier tri à bord.","Capteurs simulés",
+  "Perceive","The vehicle observes its surroundings: visible and thermal camera, LiDAR, GPS. First filtering on board.","Simulated sensors"],
+ ["real","Détecter","YOLO repère les cibles et encadre chaque objet avec une classe et un score de confiance.","YOLOv8 réentraîné sur VisDrone",
+  "Detect","YOLO spots targets and boxes each object with a class and a confidence score.","YOLOv8 retrained on VisDrone"],
+ ["real","Fusionner","Croiser les capteurs pour se situer et repérer un GPS brouillé ou usurpé.","Filtre de Kalman étendu, CUSUM",
+  "Fuse","Cross sensors to self-locate and catch a jammed or spoofed GPS.","Extended Kalman filter, CUSUM"],
+ ["real","Naviguer","Un agent apprend par récompenses : explorer, éviter les obstacles, coordonner l'essaim.","PPO, essaim de 8 drones",
+  "Navigate","An agent learns from rewards: explore, avoid obstacles, coordinate the swarm.","PPO, swarm of 8 vehicles"],
+ ["demo","Décider","L'humain reste dans la boucle : observer, confirmer avec un 2e drone, autoriser.","Protocole à 3 niveaux, coupe-circuit",
+  "Decide","The human stays in the loop: observe, confirm with a 2nd vehicle, authorise.","3-level protocol, kill switch"],
+ ["real","Tracer","Chaque décision est horodatée, signée et rattachée à l'opérateur. Le rapport de mission en découle.","Journal SHA-256, SQLite / MongoDB",
+  "Trace","Every decision is time-stamped, signed and tied to the operator. The mission report follows.","SHA-256 log, SQLite / MongoDB"]];
+const tagName={fr:{real:"Réel",sim:"Simulé",demo:"Démo"},en:{real:"Real",sim:"Simulated",demo:"Demo"}};
+const bars=[{fr:"mAP50 · YOLOv8n",en:"mAP50 · YOLOv8n",v:.203,alt:1},{fr:"mAP50 · YOLOv8s",en:"mAP50 · YOLOv8s",v:.292},{fr:"mAP50-95 · YOLOv8s",en:"mAP50-95 · YOLOv8s",v:.174},{fr:"Rappel · YOLOv8s",en:"Recall · YOLOv8s",v:.375}];
+const EN={nav0:"Developer profile",nav6:"Demos",cta1:"Try the demos",cta2:"See the results",
+h7:"Demos to try",i7:"The stand demos run right in the browser, nothing to install. A menu at the bottom right lets you switch between demos and come back here. Best viewed on a computer.",
+dm1t:"Mission console, AI autopilot",dm1d:"The AI deploys the swarm, handles each detection, asks a 2nd vehicle to confirm, rides out GPS jamming and spoofing, then writes the mission report. You can also take over, and open the two real components: YOLO detection and PPO navigation.",dm1a:"Start the autopilot",dm1b:"Fly it myself",
+dm2t:"YOLO vision, before and after fine-tuning",dm2d:"The same image goes through two models: generic YOLOv8n versus my YOLOv8s retrained on VisDrone. The boxes are the real outputs of my models, computed in advance for the online version. Confidence threshold and hybrid mode are adjustable live.",dm2a:"Open YOLO vision",
+dm3t:"Combat game, the AI plays",dm3d:"On the stand, visitors' phones became the controller. Here, watch two AIs play together, or take the controls with the keyboard: ZQSD keys (AZERTY layout) to move, click to shoot.",dm3a:"Watch the AI play",dm3b:"Play",
+i7b:"The scenario, sensors and terrain are simulated. The vision part shows real detections; the rest illustrates the decision chain.",
+nav1:"The pipeline",nav2:"My role",nav3:"Results",nav4:"Limits",nav5:"Contact",
+kick:"Case study · applied AI",
+lead:"An AI-piloted ground vehicle, from sensor to human decision. The AI proposes, the operator decides: nothing fires without validation.",
+d1:"Role",d1v:"<strong>Sole author.</strong> Design, Python code, model training, demo stand and every presentation material.",
+d2:"Context",d2v:"Artificial intelligence course project, scoped for a team, fully simulated military scenario.",
+d3:"Hardware",d3v:"Laptop with an NVIDIA RTX 4050 GPU (CUDA), everything runs offline.",
+cap1:"Explainer poster I designed for the stand: the whole pipeline on one sheet.",
+h0:"In figures",n1:"mean YOLOv8 confidence on the “person” class",n2:"position error when GPS is spoofed, alert in about 5 s",n3:"vehicles coordinated by a 13,472-parameter PPO network",n4:"SHA-256-signed detections, logged then read back in tests",
+h1:"Six-step pipeline",i1:"For every detection the vehicle runs the same steps, in order. Each one is labelled honestly: <b class=\"t-real\">real</b> when coded and measured, <b class=\"t-sim\">simulated</b> when the hardware doesn't exist, <b class=\"t-demo\">demo</b> when shown as a scenario.",
+loop:"<b>Improvement loop.</b> Images annotated and validated by humans, including stand visitors, are used to retrain YOLO.",
+h2:"What I built",i2:"The brief was meant for a team. I took on the whole project, from architecture to the stand, including every material presented.",
+c1t:"The AI components",c1d:"<li>Object detection with YOLOv8, retrained on VisDrone (aerial views), with a dedicated evaluation protocol.</li><li>GPS and motion fusion with an extended Kalman filter, spoofing detection with CUSUM.</li><li>Reinforcement-learning navigation (PPO) and coordination of an 8-vehicle swarm.</li>",
+c2t:"Decision and traceability",c2d:"<li>Three-level human-in-the-loop protocol: observe, confirm with a 2nd vehicle, authorise.</li><li>Emergency kill switch.</li><li>Time-stamped, SHA-256-signed decision log, SQLite or MongoDB, Fernet encryption.</li>",
+c3t:"The demo stand",c3d:"<li>Everything runs on one PC, offline. Visitors join with a QR code, nothing to install.</li><li>1- or 2-player co-op game: the phone becomes the controller, split screen in duo, separate leaderboards.</li><li>“Ground truth game”: visitors annotate images from their phone to grow YOLO's training set.</li><li>Live YOLO vision on GPU, self-running AI demos.</li>",
+c4t:"The materials",c4d:"<li>Explainer poster “How our AI works”.</li><li>Performance sheet: measured figures and stated limits.</li><li>Project website and simulated mission console as standalone HTML.</li><li>Documented repository, organised by component.</li>",
+h3:"Measured results",i3:"All measurements come from tests on my machine (RTX 4050, CUDA). Sensors and terrain remain simulated.",
+b0:"Retraining on VisDrone",b1:"About 41 minutes of training. The larger model (s) clearly beats the small one (n). It stays better on drone views than on ground-level photos, hence a hybrid mode.",
+th1:"Component",th2:"Method",th3:"Result",
+r1a:"Detection",r1b:"YOLOv8n, “person” class",r1c:"88.2% (56.3 to 93.6)",
+r2a:"Sensor fusion",r2b:"EKF vs inertial unit alone",r2c:"−55.4% error",
+r3a:"Spoofed GPS",r3b:"EKF + CUSUM detector",r3c:"−67.4%, ≈ 5 s",
+r4a:"Navigation",r4b:"PPO (2 × 64, tanh) vs random agent",r4c:"35 steps vs 151",
+r5a:"Traceability",r5b:"Signed log, read back in tests",r5c:"340 detections",
+cap2:"Performance sheet shown on the stand, which I wrote and laid out.",
+h4:"Limits and ethics",l0:"Limits, stated plainly",l1:"<li>Sensors (LiDAR, thermal, precise GPS) and terrain are simulated.</li><li>An mAP50 of 0.29 is modest: this is not an operational system.</li><li>Components tested on real computer hardware, not yet on a real robot.</li>",
+m0:"What the AI does not do",m1:"<li>It triggers nothing without human validation.</li><li>It does not replace an operator's judgement.</li><li>It is not deployed: teaching context, no weapon details.</li>",
+h5:"What this project shows",s1t:"Owning it end to end",s1d:"Scoping, building six technical components, integrating and presenting them within a course project's deadline.",
+s2t:"Measure before claiming",s2d:"Every figure comes from a reproducible test, with each limit written next to it.",
+s3t:"Responsible AI",s3d:"Human in the loop, kill switch and signed proof of every decision, by design.",
+s4t:"Making AI understandable",s4d:"A public stand where people play, annotate and watch the AI work live.",
+h6:"Contact",i6:"I'm looking for a 3 to 5-month engineering internship in 2027, in applied AI, software development or project management. Write to me to talk it through.",
+a1:"My LinkedIn profile",a2:"Copy address",a3:"Open my mail app",close:"Close",
+foot:"UGV-IA · course project, designed, coded and presented by Mathieu Boutinon · simulated scenario, no operational use."};
+const msg={fr:["Adresse copiée.","Copie impossible : sélectionnez l'adresse ci-dessus."],en:["Address copied.","Copy failed: select the address above."]};
+const FR={};
+document.querySelectorAll('[data-t]').forEach(e=>FR[e.dataset.t]=e.innerHTML);
+let lang='fr';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+  const o=lang==='en'?4:1;
+  document.getElementById('steps').innerHTML=steps.map((s,i)=>`<article class="step"><div class="n"><span>${i+1}</span><span class="tag t-${s[0]}">${tagName[lang][s[0]]}</span></div><h3>${esc(s[o])}</h3><p>${esc(s[o+1])}</p><p class="how">${esc(s[o+2])}</p></article>`).join('');
+  document.getElementById('bars').innerHTML=bars.map(b=>{const t=b.v.toFixed(3);
+    return `<div class="bar${b.alt?' alt':''}"><span>${esc(b[lang])}</span><span class="tr"><i style="width:${b.v*100}%"></i></span><output>${lang==='fr'?t.replace('.',','):t}</output></div>`}).join('');
+}
+function setLang(l){
+  lang=l;document.documentElement.lang=l;
+  document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;e.innerHTML=l==='en'&&EN[k]!=null?EN[k]:FR[k]});
+  document.getElementById('fr').setAttribute('aria-pressed',l==='fr');
+  document.getElementById('en').setAttribute('aria-pressed',l==='en');
+  render();
+  try{localStorage.setItem('ugv-lang',l)}catch(e){}
+}
+document.getElementById('fr').addEventListener('click',()=>setLang('fr'));
+document.getElementById('en').addEventListener('click',()=>setLang('en'));
+let saved=null;try{saved=localStorage.getItem('ugv-lang')}catch(e){}
+setLang(saved==='en'?'en':'fr');
+
+const dlg=document.getElementById('zoom');
+document.querySelectorAll('.shot button').forEach(b=>b.addEventListener('click',()=>{
+  const im=document.getElementById('zimg');im.src=b.dataset.img;im.alt=b.querySelector('img').alt;
+  document.getElementById('zcap').textContent=document.querySelector(`figcaption[data-t="${b.dataset.cap}"]`).textContent;
+  if(dlg.showModal)dlg.showModal();else window.open(b.dataset.img,'_blank');
+}));
+document.getElementById('zclose').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+document.getElementById('copy').addEventListener('click',async()=>{
+  const st=document.getElementById('status');
+  try{await navigator.clipboard.writeText('mathieuboutinon972@gmail.com');st.textContent=msg[lang][0]}catch(e){st.textContent=msg[lang][1]}
+});
+}
+</script>
+</body>
+</html>
