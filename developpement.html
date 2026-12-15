@@ -570,21 +570,6 @@ header.top nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
 header.top nav a{white-space:nowrap}
 header.top nav a[aria-current="page"],header.top nav a.parent{border-bottom-color:var(--c2)}
 </style>
-<style>
-/* ===== Menu CV : choix de la version ===== */
-.cvmenu{position:relative}
-.cvmenu>summary{list-style:none;cursor:pointer;font-weight:700;color:var(--fg);border-bottom:2px solid var(--c2);padding-block:4px;white-space:nowrap}
-.cvmenu>summary::-webkit-details-marker{display:none}
-.cvmenu>summary::after{content:" ▾";font-size:.8em}
-.cvmenu[open]>summary::after{content:" ▴"}
-.cvmenu .cvpanel{position:absolute;right:0;top:calc(100% + 10px);z-index:50;min-width:250px;background:var(--bg);color:var(--fg);border:2px solid var(--fg);padding:12px 14px;display:grid;gap:10px}
-.cvmenu .cvpanel h2{font-size:.8rem;margin:0;color:var(--muted);font-weight:700;text-transform:none;letter-spacing:0;display:block}
-.cvmenu .cvpanel h2::after{display:none}
-.cvmenu .cvpanel div{display:flex;gap:8px;flex-wrap:wrap}
-.cvmenu .cvpanel a{border:2px solid var(--fg);padding:6px 12px;font-weight:600;text-decoration:none;color:var(--fg)}
-.cvmenu .cvpanel a:hover{background:var(--fg);color:var(--bg)}
-@media(max-width:640px){.cvmenu .cvpanel{position:static;margin-top:8px}}
-</style>
 </head>
 <body>
 
@@ -596,10 +581,7 @@ header.top nav a[aria-current="page"],header.top nav a.parent{border-bottom-colo
     <a href="developpement.html" data-i18n="gn_dev" aria-current="page">Développement</a>
     <a href="projet.html" data-i18n="gn_pm">Gestion de projet</a>
     <a href="#contact" data-i18n="gn_contact">Contact</a>
-    <details class="cvmenu" id="cvmenu"><summary data-i18n="cvm_t">CV</summary><div class="cvpanel">
-      <div><h2 data-i18n="cvm_dev">CV Développement</h2><div><a href="cv/CV_Mathieu_Boutinon_Dev_FR.pdf" target="_blank" rel="noopener" data-i18n="cvm_fr">Français (PDF)</a><a href="cv/CV_Mathieu_Boutinon_Dev_EN.pdf" target="_blank" rel="noopener" data-i18n="cvm_en">English (PDF)</a></div></div>
-      <div><h2 data-i18n="cvm_pm">CV Gestion de projet</h2><div><a href="cv/CV_Mathieu_Boutinon_Gestion_FR.pdf" target="_blank" rel="noopener" data-i18n="cvm_fr">Français (PDF)</a><a href="cv/CV_Mathieu_Boutinon_Gestion_EN.pdf" target="_blank" rel="noopener" data-i18n="cvm_en">English (PDF)</a></div></div>
-    </div></details>
+    <a href="cv/CV_Mathieu_Boutinon_Dev_FR.pdf" data-cv="Dev" data-i18n="cv_link" target="_blank" rel="noopener">CV (PDF)</a>
     <span class="lang" role="group" aria-label="Langue / Language">
       <button type="button" id="lang-fr" aria-pressed="true">FR</button>
       <button type="button" id="lang-en" aria-pressed="false">EN</button>
@@ -737,7 +719,6 @@ header.top nav a[aria-current="page"],header.top nav a.parent{border-bottom-colo
 <script>
 const I18N = {
   fr: {
-    cvm_t:"CV",cvm_dev:"CV Développement",cvm_pm:"CV Gestion de projet",cvm_fr:"Français (PDF)",cvm_en:"English (PDF)",
     gn_home:"Accueil",gn_dev:"Développement",gn_pm:"Gestion de projet",gn_contact:"Contact",
     cv_link:"CV (PDF)",
     cv_btn:"Télécharger mon CV",
@@ -843,7 +824,6 @@ const I18N = {
     copyfail:"Copie impossible ici : l'adresse est sélectionnée, copiez-la avec Ctrl+C."
   },
   en: {
-    cvm_t:"CV",cvm_dev:"Development CV",cvm_pm:"Project management CV",cvm_fr:"Français (PDF)",cvm_en:"English (PDF)",
     gn_home:"Home",gn_dev:"Development",gn_pm:"Project management",gn_contact:"Contact",
     cv_link:"CV (PDF)",
     cv_btn:"Download my CV",
@@ -1274,9 +1254,6 @@ prep();setTimeout(prep,500);
 /* lien CV : PDF dans la langue active */
 (function(){var h=document.documentElement;function up(){var l=(h.lang||"fr").slice(0,2)==="en"?"EN":"FR";document.querySelectorAll("a[data-cv]").forEach(function(a){a.href="cv/CV_Mathieu_Boutinon_"+a.dataset.cv+"_"+l+".pdf";a.setAttribute("data-umami-event","cv-"+a.dataset.cv.toLowerCase()+"-"+l.toLowerCase());});}
 new MutationObserver(up).observe(h,{attributes:true,attributeFilter:["lang"]});up();})();
-</script>
-<script>
-(function(){var d=document.getElementById("cvmenu");if(!d)return;document.addEventListener("click",function(e){if(d.open&&!d.contains(e.target))d.open=false;});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&d.open){d.open=false;d.querySelector("summary").focus();}});})();
 </script>
 </body>
 </html>
